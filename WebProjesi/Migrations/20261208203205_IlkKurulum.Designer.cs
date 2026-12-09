@@ -10,7 +10,7 @@ using WebProjesi.Data;
 
 namespace WebProjesi.Migrations
 {
-    [DbContext(typeof(DbContext))]
+    [DbContext(typeof(DBContext))]
     [Migration("20261208203205_IlkKurulum")]
     partial class IlkKurulum
     {

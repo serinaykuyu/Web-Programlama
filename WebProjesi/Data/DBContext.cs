@@ -9,5 +9,6 @@ namespace WebProjesi.Data
         public DBContext(DbContextOptions<DBContext> options) : base(options)
         {
         }
+        public DbSet<Klinik> Klinikler { get; set; }
     }
 }
