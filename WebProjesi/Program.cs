@@ -5,11 +5,11 @@ using System.Globalization;
 using WebProjesi.Data;
 using WebProjesi.Models;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
+// SQLite yerine SQL Server LocalDB kullanacak şekilde güncellendi
 builder.Services.AddDbContext<DBContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
 {
@@ -29,7 +29,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Add services to the container.
-builder.Services.AddControllersWithViews(options => 
+builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });

@@ -26,8 +26,8 @@ namespace WebProjesi.Data
                 {
                     UserName = adminEmail,
                     Email = adminEmail,
-                    Ad = "Sistem",
-                    Soyad = "Yöneticisi",
+                    KullaniciAd = "Sistem",
+                    KullaniciSoyadi = "Yöneticisi",
                     EmailConfirmed = true
                 };
 

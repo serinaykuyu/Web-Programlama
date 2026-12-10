@@ -7,7 +7,7 @@ namespace WebProjesi.Models
         [Required(ErrorMessage = "{0} alanı zorunludur.")]
         [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]    //ödev dosyasında kullanıcı adı maildi
         [Display(Name = "E-posta")]
-        public string? Eposta { get; set; }
+        public string? Email { get; set; }
 
         [Required(ErrorMessage = "{0} alanı zorunludur.")]
         [DataType(DataType.Password)]
