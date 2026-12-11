@@ -24,8 +24,8 @@ builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Hesap/Login";
-    options.LogoutPath = "/Account/Logout";
-    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.LogoutPath = "/Hesap/CikisYap";
+    options.AccessDeniedPath = "/Hesap/AccessDenied";
 });
 
 // Add services to the container.

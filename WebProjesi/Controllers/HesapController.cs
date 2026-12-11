@@ -34,7 +34,11 @@ namespace WebProjesi.Controllers
             var sonuc = await girisYoneticisi.PasswordSignInAsync(girisBilgisi.Email, girisBilgisi.Sifre, girisBilgisi.BeniHatirla, false);
             if (sonuc.Succeeded)
             {
-                TempData["msj"] = "Sisteme giriş yapıldı";
+                var kullanici = await kullaniciYoneticisi.FindByEmailAsync(girisBilgisi.Email);
+                var roller = await kullaniciYoneticisi.GetRolesAsync(kullanici!);
+                var rolAdi = roller.FirstOrDefault() ?? "Kullanıcı";
+
+                TempData["msj"] = rolAdi + " olarak sisteme giriş yapıldı";
                 return RedirectToAction("Index", "Home");
             }
 
@@ -48,11 +52,16 @@ namespace WebProjesi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> KayitOl(Kullanici kullanici, string sifre)
+        public async Task<IActionResult> KayitOl(Kullanici kullanici, string sifre, string rol)
         {
             if (kullanici is null || string.IsNullOrEmpty(sifre))
             {
                 TempData["msj"] = "Lütfen tüm alanları doldurun";
+                return RedirectToAction("KayitOl");
+            }
+            if(rol != "Veteriner" && rol != "Uye")
+            {
+                TempData["msj"] = "Lütfen geçerli bir rol seçin";
                 return RedirectToAction("KayitOl");
             }
 
@@ -60,6 +69,7 @@ namespace WebProjesi.Controllers
             var sonuc = await kullaniciYoneticisi.CreateAsync(kullanici, sifre);
             if (sonuc.Succeeded)
             {
+                await kullaniciYoneticisi.AddToRoleAsync(kullanici, rol);   //rol kullanıcıya atandı
                 await girisYoneticisi.SignInAsync(kullanici, false);
                 TempData["msj"] = kullanici.KullaniciAd + " " + kullanici.KullaniciSoyadi + " sisteme kaydedildi";
                 return RedirectToAction("Index", "Home");
@@ -69,11 +79,19 @@ namespace WebProjesi.Controllers
             return View(kullanici);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]      //başka siteler cookiesleri kullanarak bilgileri çalmasın diyeymiş
         public async Task<IActionResult> CikisYap()
         {
             await girisYoneticisi.SignOutAsync();
             TempData["msj"] = "Oturum kapatıldı";
             return RedirectToAction("Index", "Home");
+        }
+
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
     }
 }

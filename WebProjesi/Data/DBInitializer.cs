@@ -37,6 +37,40 @@ namespace WebProjesi.Data
                     await userManager.AddToRoleAsync(adminKullanici, "Admin");
                 }
             }
+
+            string veterinerEmail = "veteriner@sakarya.edu.tr";
+            if (await userManager.FindByEmailAsync(veterinerEmail) is null)
+            {
+                var veterinerKullanici = new Kullanici
+                {
+                    UserName = veterinerEmail,
+                    Email = veterinerEmail,
+                    KullaniciAd = "",
+                    KullaniciSoyadi = "",
+                    EmailConfirmed = true
+                };
+
+                var sonuc = await userManager.CreateAsync(veterinerKullanici, "sau");
+                if (sonuc.Succeeded)
+                    await userManager.AddToRoleAsync(veterinerKullanici, "Veteriner");
+            }
+
+            string uyeEmail = "uye@sakarya.edu.tr";
+            if (await userManager.FindByEmailAsync(uyeEmail) is null)
+            {
+                var uyeKullanici = new Kullanici
+                {
+                    UserName = uyeEmail,
+                    Email = uyeEmail,
+                    KullaniciAd = "",
+                    KullaniciSoyadi = "",
+                    EmailConfirmed = true
+                };
+
+                var sonuc = await userManager.CreateAsync(uyeKullanici, "sau");
+                if (sonuc.Succeeded)
+                    await userManager.AddToRoleAsync(uyeKullanici, "Uye");
+            }
         }
     }
 }

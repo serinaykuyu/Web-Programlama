@@ -23,6 +23,32 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
+                        @*sadece adminler *@
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Klinik" asp-action="Index">Klinikler</a>
+                            </li>
+                        }
+
+                        @*sadece veterinerler *@
+                        @if (User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" href="#">Randevularım</a>
+                            </li>
+                        }
+
+                        @*sadece hayvan sahipleri *@
+                        @if (User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" href="#">Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" href="#">Randevu Al</a>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav ms-auto align-items-center">
                         @if (User.Identity?.IsAuthenticated == true)
@@ -34,8 +60,23 @@
 									{
 										<span class="badge bg-primary ms-1">Admin</span>
 									}
-                                </span>
+                                    else if (User.IsInRole("Veteriner"))
+                                    {
+                                        <span class="badge bg-success ms-1">Veteriner</span>
+                                    }
+									else if (User.IsInRole("Uye"))
+									{
+										<span class="badge bg-info ms-1">Hayvan Sahibi</span>
+									}
+                                    </span>
                             </li>
+
+                            <li class="nav-item">
+                                <form asp-controller="Hesap" asp-action="CikisYap" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-cikis btn-sm">Çıkış Yap</button>
+                                </form>
+							</li>
                         }
 						else
 						{
@@ -43,7 +84,7 @@
 								<a class="nav-link text-dark" asp-area="" asp-controller="Hesap" asp-action="Login">Giriş Yap</a>
 							</li>
 							<li class="nav-item">
-								<a class="nav-link text-dark" asp-area="" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+								<a class="nav-link text-dark" asp-area="" asp-controller="Hesap" asp-action="KayitOl">Kayıt Ol</a>
 							</li>
 						}
                     </ul>
@@ -53,6 +94,13 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+			@if (TempData["msj"] != null)
+			{
+				<div class="alert alert-info alert-dismissible fade show" role="alert">
+					@TempData["msj"]
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+				</div>
+			}
             @RenderBody()
         </main>
     </div>

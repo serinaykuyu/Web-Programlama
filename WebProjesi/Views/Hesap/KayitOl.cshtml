@@ -1,0 +1,58 @@
+﻿@model Kullanici
+@{
+	ViewData["Title"] = "Kayıt Ol";
+}
+<div class="container mt-4" style="max-width: 500px;">
+	<h2>Kayıt Ol</h2>
+
+	@if (TempData["msj"] != null)
+	{
+		<div class="alert alert-info">@TempData["msj"]</div>
+	}
+
+    <form asp-controller="Hesap" asp-action="KayitOl" method="post">
+        <div class="mb-3">
+            <label class="form-label">Ad</label>
+            <input asp-for="KullaniciAd" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Soyad</label>
+            <input asp-for="KullaniciSoyadi" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">E-posta</label>
+            <input asp-for="Email" type="email" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Şifre</label>
+            <input name="sifre" id="sifreInput" type="password" class="form-control" required />
+
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="sifreGosterCheck" onchange="sifreGoster()" />
+                <label class="form-check-label" for="sifreGosterCheck">Şifreyi Göster</label>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Hesap Türü</label>
+            <select name="rol" class="form-select">
+                <option value="Uye">Hayvan Sahibi</option>
+                <option value="Veteriner">Veteriner</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
+    </form>
+</div>
+
+<script>
+    function sifreGoster(){
+		var input = document.getElementById("sifreInput");
+        var checkBox = document.getElementById("sifreGosterCheck");
+
+        sifreInput.type = checkBox.checked ? "text" : "password";
+    }
+</script>
