@@ -1,0 +1,51 @@
+@model WebProjesi.Models.Klinik
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="KlinikId" />
+            <div class="form-group">
+                <label asp-for="KlinikAdi" class="control-label"></label>
+                <input asp-for="KlinikAdi" class="form-control" />
+                <span asp-validation-for="KlinikAdi" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AcilisSaati" class="control-label"></label>
+                <input asp-for="AcilisSaati" class="form-control" />
+                <span asp-validation-for="AcilisSaati" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="KapanisSaati" class="control-label"></label>
+                <input asp-for="KapanisSaati" class="form-control" />
+                <span asp-validation-for="KapanisSaati" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Hizmetler" class="control-label"></label>
+                <input asp-for="Hizmetler" class="form-control" />
+                <span asp-validation-for="Hizmetler" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Veterinerler" class="control-label"></label>
+                <input asp-for="Veterinerler" class="form-control" />
+                <span asp-validation-for="Veterinerler" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Geri Dön</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -42,6 +42,7 @@ namespace WebProjesi.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
+            ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı");
             TempData["msj"] = "E-posta veya şifre hatalı";
             return View(girisBilgisi);
         }
@@ -52,31 +53,46 @@ namespace WebProjesi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> KayitOl(Kullanici kullanici, string sifre, string rol)
+        public async Task<IActionResult> KayitOl(KayitViewModel kayitBilgisi)
         {
-            if (kullanici is null || string.IsNullOrEmpty(sifre))
+            if(!ModelState.IsValid)
             {
-                TempData["msj"] = "Lütfen tüm alanları doldurun";
-                return RedirectToAction("KayitOl");
+                TempData["msj"] = "Lütfen geçerli kayıt bilgileri girin";
+                return View(kayitBilgisi);
             }
-            if(rol != "Veteriner" && rol != "Uye")
+            if(kayitBilgisi.Rol != "Veteriner" && kayitBilgisi.Rol != "Uye")
             {
                 TempData["msj"] = "Lütfen geçerli bir rol seçin";
-                return RedirectToAction("KayitOl");
+                return View(kayitBilgisi);
             }
+            
+            var yeniKullanici = new Kullanici
+            {
+                UserName = kayitBilgisi.Email,              //identity girişinde UserName alanı Email olarak kullanılır
+                KullaniciAdi = kayitBilgisi.KullaniciAdi,
+                KullaniciSoyadi = kayitBilgisi.KullaniciSoyadi,
+                Email = kayitBilgisi.Email 
+            };
 
-            kullanici.UserName = kullanici.Email; // Identity girişinde UserName alanı Email olarak kullanılır
-            var sonuc = await kullaniciYoneticisi.CreateAsync(kullanici, sifre);
+            var sonuc = await kullaniciYoneticisi.CreateAsync(yeniKullanici, kayitBilgisi.Sifre);
             if (sonuc.Succeeded)
             {
-                await kullaniciYoneticisi.AddToRoleAsync(kullanici, rol);   //rol kullanıcıya atandı
-                await girisYoneticisi.SignInAsync(kullanici, false);
-                TempData["msj"] = kullanici.KullaniciAd + " " + kullanici.KullaniciSoyadi + " sisteme kaydedildi";
+                await kullaniciYoneticisi.AddToRoleAsync(yeniKullanici, kayitBilgisi.Rol);   //rol kullanıcıya atandı
+                await girisYoneticisi.SignInAsync(yeniKullanici, false);
+                TempData["msj"] = yeniKullanici.KullaniciAdi + " " + yeniKullanici.KullaniciSoyadi + " sisteme kaydedildi";
                 return RedirectToAction("Index", "Home");
             }
-
-            TempData["msj"] = "Kayıt işlemi başarısız oldu, bilgilerinizi kontrol edin";
-            return View(kullanici);
+            if (sonuc.Errors.Any(e => e.Code == "DuplicateUserName" || e.Code == "DuplicateEmail"))  //listedeki her e hatası için o hatanın hata koduna bakar ve eğer email, username hatası varsa çalışır
+            {
+                TempData["msj"] = "Bu e-posta adresi veya kullanıcı adı zaten kullanılıyor";
+                return View(kayitBilgisi);
+            }
+            else
+            {
+                TempData["msj"] = "Kayıt işlemi başarısız oldu, bilgilerinizi kontrol edin";
+            }
+            
+            return View(kayitBilgisi);
         }
 
         [HttpPost]

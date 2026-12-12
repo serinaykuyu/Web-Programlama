@@ -5,14 +5,14 @@ namespace WebProjesi.Models
 {
     public class Kullanici : IdentityUser
     {
-        [Required(ErrorMessage = "İsim girmek zorunludur.")]
-        [StringLength(100)]
-        [Display(Name = "İsim")]
-        public string KullaniciAd { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Kullanıcı adı girmek zorunludur.")]
+        [StringLength(20, MinimumLength = 3, ErrorMessage = "Kullanıcı adı 3 ile 20 karakter arasında olmalıdır.")]
+        [Display(Name = "Kullanıcı Adı")]
+        public string KullaniciAdi { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Soyisim girmek zorunludur.")]
-        [StringLength(100)]
-        [Display(Name = "Soyisim")]
+        [Required(ErrorMessage = "Kullanıcı soyadı girmek zorunludur.")]
+        [StringLength(20, MinimumLength = 3, ErrorMessage = "Kullanıcı soyadı 3 ile 20 karakter arasında olmalıdır.")]
+        [Display(Name = "Kullanıcı Soyadı")]
         public string KullaniciSoyadi { get; set; } = string.Empty;
 
         public DateTime KayitTarihi { get; set; } = DateTime.Now;

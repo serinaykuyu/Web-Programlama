@@ -1,45 +1,83 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebProjesi.Data;
 using WebProjesi.Models;
+using WebProjesi.Services;
 
 namespace WebProjesi.Controllers
 {
+    //CRUD'a uygun olması için Create, Read, Update ve Delete işlemleri klinik için var olmalı
     public class KlinikController : Controller
     {
-        private readonly DBContext k;
+        private readonly IKlinikServisi klinikServisi;
 
-        public KlinikController(DBContext context)
+        public KlinikController(IKlinikServisi klinikServisi)
         {
-            k = context;
+            this.klinikServisi = klinikServisi;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var klinikler = k.Klinikler.ToList();
+            var klinikler = await klinikServisi.GetKliniklerAsync();
             return View(klinikler);
         }
 
+        [Authorize(Roles = "Admin")]    //sadece adminler klinik ekleyebilir
         public IActionResult KlinikEkle()
         {
             return View();
         }
 
         [HttpPost]
-        public IActionResult KlinikKaydet(Klinik klinik)
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> KlinikKaydet(Klinik klinik)    //formdan gelen bilgileri veritabanına kaydetmek için kullanılır
         {
             if (ModelState.IsValid)
             {
-                k.Klinikler.Add(klinik);
-                k.SaveChanges();
+                await klinikServisi.KlinikEkleAsync(klinik);
                 TempData["msj"] = klinik.KlinikAdi + " kliniği veri tabanına eklendi";
                 return RedirectToAction("Index");
             }
             TempData["msj"] = "Lütfen geçerli bir klinik bilgisi girin";
-            return RedirectToAction("KlinikEkle");
+            return RedirectToAction("KlinikEkle", klinik);
         }
 
-        public IActionResult KlinikSil(int id)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> KlinikGuncelle(int id)
+        {
+            if (id < 1)
+            {
+                TempData["msj"] = "Lütfen geçerli bir klinik seçin";
+                return RedirectToAction("Index");
+            }
+            var klinik = await klinikServisi.GetKlinikByIdAsync(id);
+            if (klinik is null)
+            {
+                TempData["msj"] = "Lütfen geçerli bir klinik seçin";
+                return RedirectToAction("Index");
+            }
+            return View(klinik);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> KlinikGuncelle(Klinik klinik)
+        {
+            if (ModelState.IsValid)
+            {
+                await klinikServisi.KlinikGuncelleAsync(klinik);
+                TempData["msj"] = klinik.KlinikAdi + " kliniği güncellendi";
+                return RedirectToAction("Index");
+            }
+            TempData["msj"] = "Lütfen geçerli bir klinik bilgisi girin";
+            return View(klinik);
+        }
+
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> KlinikSil(int id)
         {
             if (id < 1)
             {
@@ -47,52 +85,25 @@ namespace WebProjesi.Controllers
                 return RedirectToAction("Index");
             }
 
-            var klinik = k.Klinikler.FirstOrDefault(x => x.KlinikId == id);
-            if (klinik is null)
-            {
-                TempData["msj"] = "Lütfen geçerli bir klinik seçin";
-                return RedirectToAction("Index");
-            }
+            var sonuc = await klinikServisi.KlinikSilAsync(id);
 
-            var veterinerSayisi = k.Veterinerler.Where(x => x.KlinikId == id).Count();
-            if (veterinerSayisi > 0)
-            {
-                TempData["msj"] = klinik.KlinikAdi + " adlı kliniğe bağlı " + veterinerSayisi + " adet veteriner var. Önce veterinerleri silin";
-                return RedirectToAction("Index");
-            }
-
-            var hizmetSayisi = k.Hizmetler.Where(x => x.KlinikId == id).Count();
-            if (hizmetSayisi > 0)
-            {
-                TempData["msj"] = klinik.KlinikAdi + " adlı kliniğe bağlı " + hizmetSayisi + " adet hizmet var. Önce hizmetleri silin";
-                return RedirectToAction("Index");
-            }
-
-            k.Klinikler.Remove(klinik);
-            k.SaveChanges();
-            TempData["msj"] = klinik.KlinikAdi + " adlı klinik silindi";
+            TempData["msj"] = sonuc.Mesaj;
             return RedirectToAction("Index");
         }
 
-        public IActionResult KlinikDetay(int id)
+        public async Task<IActionResult> KlinikDetay(int id)
         {
             if (id < 1)
             {
                 TempData["msj"] = "Lütfen geçerli bir klinik seçin";
                 return RedirectToAction("Index");
             }
-
-            var klinik = k.Klinikler
-                .Include(x => x.Veterinerler)
-                .Include(x => x.Hizmetler)
-                .FirstOrDefault(x => x.KlinikId == id);
-
+            var klinik = await klinikServisi.GetKlinikDetayAsync(id);
             if (klinik is null)
             {
                 TempData["msj"] = "Lütfen geçerli bir klinik seçin";
                 return RedirectToAction("Index");
             }
-
             return View(klinik);
         }
     }

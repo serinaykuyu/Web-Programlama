@@ -26,7 +26,7 @@ namespace WebProjesi.Data
                 {
                     UserName = adminEmail,
                     Email = adminEmail,
-                    KullaniciAd = "Sistem",
+                    KullaniciAdi = "Sistem",
                     KullaniciSoyadi = "Yöneticisi",
                     EmailConfirmed = true
                 };
@@ -45,7 +45,7 @@ namespace WebProjesi.Data
                 {
                     UserName = veterinerEmail,
                     Email = veterinerEmail,
-                    KullaniciAd = "",
+                    KullaniciAdi = "",
                     KullaniciSoyadi = "",
                     EmailConfirmed = true
                 };
@@ -62,7 +62,7 @@ namespace WebProjesi.Data
                 {
                     UserName = uyeEmail,
                     Email = uyeEmail,
-                    KullaniciAd = "",
+                    KullaniciAdi = "",
                     KullaniciSoyadi = "",
                     EmailConfirmed = true
                 };

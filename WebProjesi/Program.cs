@@ -33,6 +33,7 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
+builder.Services.AddScoped<WebProjesi.Services.IKlinikServisi, WebProjesi.Services.KlinikServisi>();
 
 var app = builder.Build();
 
