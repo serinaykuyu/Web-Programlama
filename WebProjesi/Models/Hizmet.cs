@@ -11,7 +11,7 @@ namespace WebProjesi.Models
         [Required(ErrorMessage = "Hizmet adı zorunludur.")]
         [StringLength(100)]
         [Display(Name = "Hizmet Adı")]
-        public string Ad { get; set; } = string.Empty;
+        public string HizmetAdi { get; set; } = string.Empty;
 
         [StringLength(300)]
         [Display(Name = "Açıklama")]
