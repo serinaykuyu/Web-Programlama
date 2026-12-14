@@ -1,15 +1,16 @@
 @model WebProjesi.Models.Klinik
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Klinik Güncelle";
 }
 
 <hr />
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form asp-action="KlinikGuncelle" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
             <input type="hidden" asp-for="KlinikId" />
+
             <div class="form-group">
                 <label asp-for="KlinikAdi" class="control-label"></label>
                 <input asp-for="KlinikAdi" class="form-control" />
@@ -17,12 +18,12 @@
             </div>
             <div class="form-group">
                 <label asp-for="AcilisSaati" class="control-label"></label>
-                <input asp-for="AcilisSaati" class="form-control" />
+                <input asp-for="AcilisSaati" asp-format="{0:HH:mm}" type="time" class="form-control" />
                 <span asp-validation-for="AcilisSaati" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="KapanisSaati" class="control-label"></label>
-                <input asp-for="KapanisSaati" class="form-control" />
+                <input asp-for="KapanisSaati" asp-format="{0:HH:mm}" type="time" class="form-control" />
                 <span asp-validation-for="KapanisSaati" class="text-danger"></span>
             </div>
             <div class="form-group">
@@ -36,14 +37,11 @@
                 <span asp-validation-for="Veterinerler" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+                <input type="submit" value="Güncelle" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
             </div>
         </form>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Geri Dön</a>
 </div>
 
 @section Scripts {

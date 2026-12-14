@@ -41,7 +41,7 @@ namespace WebProjesi.Controllers
                 return RedirectToAction("Index");
             }
             TempData["msj"] = "Lütfen geçerli bir klinik bilgisi girin";
-            return RedirectToAction("KlinikEkle", klinik);
+            return View("KlinikEkle", klinik);
         }
 
         [Authorize(Roles = "Admin")]

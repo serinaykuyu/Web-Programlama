@@ -4,51 +4,84 @@
     ViewData["Title"] = "Klinik Detayı";
 }
 
-<div>
-    <h4>Klinik</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.KlinikAdi)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.KlinikAdi)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AcilisSaati)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AcilisSaati)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.KapanisSaati)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.KapanisSaati)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Hizmetler)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Hizmetler)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Veterinerler)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Veterinerler)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.KlinikId">Düzenle</a> |
-    <a asp-action="Index">Geri Dön</a>
+<h2>@Model.KlinikAdi - Detaylar</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">@Html.DisplayNameFor(model => model.KlinikAdi)</dt>
+    <dd class="col-sm-10">@Html.DisplayFor(model => model.KlinikAdi)</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(model => model.AcilisSaati)</dt>
+    <dd class="col-sm-10">@Model.AcilisSaati?.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-2">@Html.DisplayNameFor(model => model.KapanisSaati)</dt>
+    <dd class="col-sm-10">@Model.KapanisSaati?.ToString("HH:mm")</dd>
+</dl>
+
+<div class="row mt-4">
+    <div class="col-md-6 mb-3">
+        <h5>Sunulan Hizmetler</h5>
+        @if (Model.Hizmetler != null && Model.Hizmetler.Any())
+        {
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hizmet Adı</th>
+                        <th>Süre</th>
+                        <th>Ücret</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hizmet in Model.Hizmetler)
+                    {
+                        <tr>
+                            <td>@hizmet.HizmetAdi</td>
+                            <td>@hizmet.HizmetSuresi dk</td>
+                            <td>@hizmet.Ucret.ToString("C2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted">Bu kliniğe henüz hizmet tanımlanmamış.</p>
+        }
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <h5>Görevli Veteriner Hekimler</h5>
+        @if (Model.Veterinerler != null && Model.Veterinerler.Any())
+        {
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Uzmanlık Alanı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vet in Model.Veterinerler)
+                    {
+                        <tr>
+                            <td>@vet.AdSoyad</td>
+                            <td>@vet.UzmanlikAlani</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted">Bu kliniğe henüz veteriner hekim atanmamış.</p>
+        }
+    </div>
 </div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
+<div class="d-flex gap-2 mt-3">
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="KlinikGuncelle" asp-route-id="@Model.KlinikId" class="btn btn-warning">Güncelle</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+</div>

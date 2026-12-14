@@ -5,9 +5,6 @@ namespace WebProjesi.Models
 {
     public class VeterinerHizmet        //veterinerlerle hizmetlerini birleştirmek için var
     {
-        [Key]
-        public int Id { get; set; }
-
         public int VeterinerId { get; set; }
         [ForeignKey("VeterinerId")]
         public Veteriner? Veteriner { get; set; }

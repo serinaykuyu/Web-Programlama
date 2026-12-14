@@ -78,13 +78,13 @@
         document.getElementById('mevcutHizmetSec')?.addEventListener('change', function() {
             const secilen = this.options[this.selectedIndex];
             if (!this.value) {
-                document.getElementById('Ad').value = '';
+                document.getElementById('HizmetAdi').value = '';
                 document.getElementById('Aciklama').value = '';
                 document.getElementById('HizmetSuresi').value = '';
                 document.getElementById('Ucret').value = '';
                 return;
             }
-            document.getElementById('Ad').value = this.value;
+            document.getElementById('HizmetAdi').value = this.value;
             document.getElementById('Aciklama').value = secilen.dataset.aciklama || '';
             document.getElementById('HizmetSuresi').value = secilen.dataset.sure || '';
             document.getElementById('Ucret').value = secilen.dataset.ucret || '';

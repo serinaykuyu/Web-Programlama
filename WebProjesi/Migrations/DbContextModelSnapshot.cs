@@ -200,6 +200,11 @@ namespace WebProjesi.Migrations
                     b.Property<DateOnly>("DogumTarihi")
                         .HasColumnType("date");
 
+                    b.Property<string>("Irk")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<double>("Kilo")
                         .HasColumnType("float");
 
@@ -439,9 +444,6 @@ namespace WebProjesi.Migrations
                     b.Property<int>("HizmetId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
-
                     b.HasKey("VeterinerId", "HizmetId");
 
                     b.HasIndex("HizmetId");
@@ -530,7 +532,7 @@ namespace WebProjesi.Migrations
             modelBuilder.Entity("WebProjesi.Models.AsiKaydi", b =>
                 {
                     b.HasOne("WebProjesi.Models.EvcilHayvan", "EvcilHayvan")
-                        .WithMany()
+                        .WithMany("AsiKayitlari")
                         .HasForeignKey("EvcilHayvanId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -637,6 +639,8 @@ namespace WebProjesi.Migrations
 
             modelBuilder.Entity("WebProjesi.Models.EvcilHayvan", b =>
                 {
+                    b.Navigation("AsiKayitlari");
+
                     b.Navigation("Randevular");
                 });
 

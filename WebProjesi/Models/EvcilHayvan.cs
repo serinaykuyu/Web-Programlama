@@ -18,6 +18,11 @@ namespace WebProjesi.Models
         [Display(Name = "Tür")]
         public string Tur { get; set; } = string.Empty; // Kedi, Köpek, Kuş vb.
 
+        [Required(ErrorMessage = "Irk bilgisi zorunludur.")]
+        [StringLength(50)]
+        [Display(Name = "Irk")]
+        public string Irk { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "Doğum tarihi zorunludur.")]
         [DataType(DataType.Date)]
         [Display(Name = "Doğum Tarihi")]
@@ -35,7 +40,7 @@ namespace WebProjesi.Models
         [ForeignKey("SahipId")]
         public Kullanici? Sahip { get; set; }
 
-        ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();  //bir hayvanın birden fazla aşı kaydı olabilir
+        public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();  //bir hayvanın birden fazla aşı kaydı olabilir
         public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
     }
 }
