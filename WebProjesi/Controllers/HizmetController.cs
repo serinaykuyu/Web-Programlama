@@ -83,8 +83,38 @@ namespace WebProjesi.Controllers
             return View(hizmet);
         }
 
+        // Tüm kullanıcılar hizmet detayını görebilir
+        [HttpGet]
+        public async Task<IActionResult> HizmetDetay(int id)
+        {
+            var hizmet = await _hizmetServisi.GetHizmetByIdAsync(id);
+            if (hizmet == null)
+            {
+                return NotFound();
+            }
+
+            return View(hizmet);
+        }
+
+        // Silme onay sayfasını açar (HizmetSil.cshtml)
+        [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> HizmetSil(int id)
+        {
+            var hizmet = await _hizmetServisi.GetHizmetByIdAsync(id);
+            if (hizmet == null)
+            {
+                return NotFound();
+            }
+
+            return View(hizmet);
+        }
+
+        // Onay butonuna basıldığında kaydı veritabanından siler
+        [HttpPost, ActionName("HizmetSil")]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> HizmetSilOnay(int id)
         {
             await _hizmetServisi.HizmetSilAsync(id);
             return RedirectToAction("Index");

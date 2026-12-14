@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using WebProjesi.Data;
 using WebProjesi.Models;
+using WebProjesi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,7 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
 builder.Services.AddScoped<WebProjesi.Services.IKlinikServisi, WebProjesi.Services.KlinikServisi>();
+builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 
 var app = builder.Build();
 

@@ -1,0 +1,54 @@
+@model WebProjesi.Models.Hizmet
+
+@{
+    ViewData["Title"] = "Hizmet Güncelle";
+}
+
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="HizmetGuncelle" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+			<input type="hidden" asp-for="HizmetId" />
+            
+            <div class="form-group mb-3">
+			<label asp-for="KlinikId" class="control-label"></label>
+			<input asp-for="KlinikId" class="form-control" />
+			<span asp-validation-for="KlinikId" class="text-danger"></span>
+		    </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="HizmetAdi" class="control-label"></label>
+                <input asp-for="HizmetAdi" class="form-control" />
+                <span asp-validation-for="HizmetAdi" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Aciklama" class="control-label"></label>
+                <input asp-for="Aciklama" class="form-control" />
+                <span asp-validation-for="Aciklama" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="HizmetSuresi" class="control-label"></label>
+                <input asp-for="HizmetSuresi" class="form-control" />
+                <span asp-validation-for="HizmetSuresi" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Ucret" class="control-label"></label>
+                <input asp-for="Ucret" class="form-control" />
+                <span asp-validation-for="Ucret" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group gap-2">
+                <input type="submit" value="Güncelle" class="btn btn-warning" />
+                <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
