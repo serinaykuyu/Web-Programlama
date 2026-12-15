@@ -36,6 +36,7 @@ builder.Services.AddControllersWithViews(options =>
 });
 builder.Services.AddScoped<WebProjesi.Services.IKlinikServisi, WebProjesi.Services.KlinikServisi>();
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
+builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 
 var app = builder.Build();
 
