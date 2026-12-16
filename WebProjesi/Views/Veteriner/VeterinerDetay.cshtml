@@ -1,0 +1,133 @@
+@model WebProjesi.Models.Veteriner
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Veteriner Detayı";
+    var trKultur = new CultureInfo("tr-TR");
+}
+
+<h2>@Model.AdSoyad</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Uzmanlık Alanı</dt>
+    <dd class="col-sm-9">@Model.UzmanlikAlani</dd>
+
+    <dt class="col-sm-3">Görev Yaptığı Klinik</dt>
+    <dd class="col-sm-9">
+        @Model.Klinik?.KlinikAdi
+        @if (Model.Klinik?.AcilisSaati != null && Model.Klinik?.KapanisSaati != null)
+        {
+            <span class="text-muted small">(@Model.Klinik.AcilisSaati?.ToString("HH:mm") - @Model.Klinik.KapanisSaati?.ToString("HH:mm"))</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Bağlı Sistem Hesabı</dt>
+    <dd class="col-sm-9">@(Model.Kullanici?.Email ?? "Atanmamış")</dd>
+
+    <dt class="col-sm-3">Verebildiği Hizmetler</dt>
+    <dd class="col-sm-9">
+        @if (Model.VeterinerHizmetler.Any())
+        {
+            @foreach (var vh in Model.VeterinerHizmetler)
+            {
+                <span class="badge bg-primary me-1">@vh.Hizmet?.HizmetAdi (@vh.Hizmet?.HizmetSuresi dk)</span>
+            }
+        }
+        else
+        {
+            <span class="text-muted">Hizmet tanımlanmamış.</span>
+        }
+    </dd>
+</dl>
+
+<hr />
+<h4>Haftalık Müsaitlik Saatleri</h4>
+
+<div class="row mt-3">
+    <div class="col-md-7">
+        @if (Model.MusaitlikDurumlari != null && Model.MusaitlikDurumlari.Any())
+        {
+            <table class="table table-bordered table-sm align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Gün</th>
+                        <th>Başlangıç Saati</th>
+                        <th>Bitiş Saati</th>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <th style="width: 90px;">İşlem</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.MusaitlikDurumlari.OrderBy(x => x.Gun == DayOfWeek.Sunday ? 7 : (int)x.Gun).ThenBy(x => x.BaslangicSaati))
+                    {
+                        <tr>
+                            <td>@trKultur.DateTimeFormat.GetDayName(m.Gun)</td>
+                            <td>@m.BaslangicSaati?.ToString("HH:mm")</td>
+                            <td>@m.BitisSaati?.ToString("HH:mm")</td>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <td>
+                                    <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted">Bu hekim için henüz müsaitlik saati tanımlanmamış.</p>
+        }
+    </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col-md-5">
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Yeni Müsaitlik Saati Ekle</h6>
+                    <form asp-action="MusaitlikEkle" method="post">
+                        <input type="hidden" name="VeterinerId" value="@Model.VeterinerId" />
+
+                        <div class="mb-2">
+                            <label class="form-label small">Gün</label>
+                            <select name="Gun" class="form-select form-select-sm" required>
+                                @foreach (DayOfWeek gun in Enum.GetValues<DayOfWeek>())
+                                {
+                                    <option value="@((int)gun)">@trKultur.DateTimeFormat.GetDayName(gun)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small">Başlangıç</label>
+                                <input type="time" name="BaslangicSaati" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small">Bitiş</label>
+                                <input type="time" name="BitisSaati" class="form-control form-control-sm" required />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-sm btn-success w-100">+ Saat Aralığı Ekle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="d-flex gap-2 mt-4">
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="VeterinerGuncelle" asp-route-id="@Model.VeterinerId" class="btn btn-warning">Bilgileri Güncelle</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+</div>

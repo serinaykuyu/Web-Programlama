@@ -1,0 +1,83 @@
+@model WebProjesi.Models.Veteriner
+
+@{
+    ViewData["Title"] = "Veteriner Güncelle";
+    var tumHizmetler = ViewBag.TumHizmetler as List<WebProjesi.Models.Hizmet> ?? new List<WebProjesi.Models.Hizmet>();
+    var seciliHizmetler = ViewBag.SeciliHizmetIdler as List<int> ?? new List<int>();
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="VeterinerGuncelle" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="VeterinerId" />
+
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" />
+                <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UzmanlikAlani" class="form-label"></label>
+                <input asp-for="UzmanlikAlani" class="form-control" />
+                <span asp-validation-for="UzmanlikAlani" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="KlinikId" class="form-label">Görev Yaptığı Klinik</label>
+                <select asp-for="KlinikId" id="klinikSec" class="form-select" asp-items="ViewBag.Klinikler"></select>
+                <span asp-validation-for="KlinikId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="KullaniciId" class="form-label">Sistem Kullanıcı Hesabı</label>
+                <select asp-for="KullaniciId" class="form-select" asp-items="ViewBag.VeterinerHesaplari">
+                    <option value="">-- Hesap Bağlı Değil --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Verebildiği Hizmetler</label>
+                <div class="border rounded p-3 bg-light">
+                    @foreach (var h in tumHizmetler)
+                    {
+                        <div class="form-check hizmet-item" data-klinik="@h.KlinikId">
+                            <input class="form-check-input" type="checkbox" name="seciliHizmetIdler"
+                                   value="@h.HizmetId" id="hizmet_@h.HizmetId"
+                            @(seciliHizmetler.Contains(h.HizmetId) ? "checked" : "") />
+                            <label class="form-check-label" for="hizmet_@h.HizmetId">
+                                @h.HizmetAdi <span class="text-muted small">(@h.Klinik?.KlinikAdi - @h.HizmetSuresi dk)</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <input type="submit" value="Güncelle" class="btn btn-warning" />
+                <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function hizmetleriFiltrele(ilkYukleme) {
+            const secilenKlinik = document.getElementById('klinikSec')?.value;
+            document.querySelectorAll('.hizmet-item').forEach(item => {
+                if (secilenKlinik && item.dataset.klinik === secilenKlinik) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                    if (!ilkYukleme) item.querySelector('input').checked = false;
+                }
+            });
+        }
+
+        document.getElementById('klinikSec')?.addEventListener('change', () => hizmetleriFiltrele(false));
+        hizmetleriFiltrele(true);
+    </script>
+}

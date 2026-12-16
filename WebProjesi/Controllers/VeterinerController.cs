@@ -99,7 +99,7 @@ namespace WebProjesi.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles ="Admin")]
-        public async Task<IActionResult> VeterinerSilAsync(int id)
+        public async Task<IActionResult> VeterinerSil(int id)
         {
             var sonuc = await _veterinerServisi.VeterinerSilAsync(id);
             TempData["msj"] = sonuc.hataMesaji;

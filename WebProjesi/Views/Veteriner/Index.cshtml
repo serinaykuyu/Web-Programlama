@@ -1,0 +1,59 @@
+@model IEnumerable<WebProjesi.Models.Veteriner>
+
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veteriner Hekimler</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="VeterinerEkle" class="btn btn-primary">+ Yeni Veteriner Ekle</a>
+    }
+</div>
+
+<table class="table table-bordered table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.AdSoyad)</th>
+            <th>@Html.DisplayNameFor(model => model.UzmanlikAlani)</th>
+            <th>Klinik</th>
+            <th>Verebildiği Hizmetler</th>
+            <th style="width: 240px;">İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.AdSoyad</td>
+                <td>@item.UzmanlikAlani</td>
+                <td>@item.Klinik?.KlinikAdi</td>
+                <td>
+                    @if (item.VeterinerHizmetler.Any())
+                    {
+                        @foreach (var vh in item.VeterinerHizmetler)
+                        {
+                            <span class="badge bg-secondary me-1">@vh.Hizmet?.HizmetAdi</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Hizmet atanmamış</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="VeterinerDetay" asp-route-id="@item.VeterinerId" class="btn btn-sm btn-info text-white">Detay / Saatler</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="VeterinerGuncelle" asp-route-id="@item.VeterinerId" class="btn btn-sm btn-warning">Güncelle</a>
+                        <form asp-action="VeterinerSil" asp-route-id="@item.VeterinerId" method="post" class="d-inline"
+                              onsubmit="return confirm('@item.AdSoyad hekimini silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

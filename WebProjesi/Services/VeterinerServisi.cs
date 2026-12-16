@@ -110,7 +110,7 @@ namespace WebProjesi.Services
                 {
                     _context.VeterinerHizmetler.Add(new VeterinerHizmet
                     {
-                        VeterinerId = veteriner.VeterinerId, HizmetId = hizmetId;
+                        VeterinerId = veteriner.VeterinerId, HizmetId = hizmetId
                     });
                 }
             }
