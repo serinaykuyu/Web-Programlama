@@ -52,7 +52,7 @@
                         @foreach (var h in tumHizmetler)
                         {
                             <div class="form-check hizmet-item" data-klinik="@h.KlinikId">
-                                <input class="form-check-input" type="checkbox" name="seciliHizmetIdler"
+                                <input class="form-check-input" type="checkbox" name="seciliHizmetler"
                                        value="@h.HizmetId" id="hizmet_@h.HizmetId"
                                 @(seciliHizmetler.Contains(h.HizmetId) ? "checked" : "") />
                                 <label class="form-check-label" for="hizmet_@h.HizmetId">

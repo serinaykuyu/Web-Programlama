@@ -40,7 +40,7 @@ namespace WebProjesi.Services
             }
 
             bool cakisiyorMu = await _context.VeterinerMusaitlikler.AnyAsync(m => m.VeterinerId == musaitZaman.VeterinerId && m.Gun == musaitZaman.Gun &&
-                musaitZaman.BaslangicSaati < musaitZaman.BitisSaati && musaitZaman.BitisSaati > m.BaslangicSaati);
+                musaitZaman.BaslangicSaati < m.BitisSaati && musaitZaman.BitisSaati > m.BaslangicSaati);
 
             if (cakisiyorMu)
             {

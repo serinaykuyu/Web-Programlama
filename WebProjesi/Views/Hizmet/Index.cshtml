@@ -38,7 +38,10 @@
                     @if (User.IsInRole("Admin"))
                     {
                         <a asp-action="HizmetGuncelle" asp-route-id="@item.HizmetId" class="btn btn-sm btn-warning">Güncelle</a>
-                        <a asp-action="HizmetSil" asp-route-id="@item.HizmetId" class="btn btn-sm btn-danger">Sil</a>
+                        <form asp-action="HizmetSil" asp-route-id="@item.HizmetId" method="post" class="d-inline"
+                              onsubmit="return confirm('@item.HizmetAdi hizmetini silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
                     }
                 </td>
             </tr>

@@ -70,7 +70,7 @@
                             @if (User.IsInRole("Admin"))
                             {
                                 <td>
-                                    <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post" class="d-inline">
+                                    <form asp-action="MusaitZamanSil" asp-route-id="@m.Id" method="post" class="d-inline">
                                         <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                                     </form>
                                 </td>
@@ -92,7 +92,7 @@
             <div class="card bg-light border-0">
                 <div class="card-body">
                     <h6 class="card-title mb-3">Yeni Müsaitlik Saati Ekle</h6>
-                    <form asp-action="MusaitlikEkle" method="post">
+                    <form asp-action="MusaitZamanEkle" method="post">
                         <input type="hidden" name="VeterinerId" value="@Model.VeterinerId" />
 
                         <div class="mb-2">

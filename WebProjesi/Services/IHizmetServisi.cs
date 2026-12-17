@@ -8,6 +8,6 @@ namespace WebProjesi.Services
         Task<Hizmet> GetHizmetByIdAsync(int id);
         Task HizmetEkleAsync(Hizmet hizmet);
         Task HizmetGuncelleAsync(Hizmet hizmet);
-        Task HizmetSilAsync(int id);
+        Task<(bool Basarili, string Mesaj)> HizmetSilAsync(int id);
     }
 }

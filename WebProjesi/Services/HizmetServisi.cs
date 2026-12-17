@@ -34,14 +34,28 @@ namespace WebProjesi.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task HizmetSilAsync(int id)
+        public async Task<(bool Basarili, string Mesaj)> HizmetSilAsync(int id)
         {
             var hizmet = await _context.Hizmetler.FindAsync(id);
-            if (hizmet != null)
+            if (hizmet == null)
             {
-                _context.Hizmetler.Remove(hizmet);
-                await _context.SaveChangesAsync();
+                return (false, "Hizmet bulunamadı.");
             }
+
+            var randevuSayisi = await _context.Randevular.CountAsync(r => r.HizmetId == id);
+            if (randevuSayisi > 0)
+            {
+                return (false, $"{hizmet.HizmetAdi} hizmetine bağlı {randevuSayisi} adet randevu bulunduğu için silinemez.");
+            }
+
+            var veterinerIliskileri = await _context.VeterinerHizmetler
+                .Where(vh => vh.HizmetId == id)
+                .ToListAsync();
+            _context.VeterinerHizmetler.RemoveRange(veterinerIliskileri);
+
+            _context.Hizmetler.Remove(hizmet);
+            await _context.SaveChangesAsync();
+            return (true, $"{hizmet.HizmetAdi} hizmeti silindi.");
         }
     }
 }
