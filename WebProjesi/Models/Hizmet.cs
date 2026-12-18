@@ -17,6 +17,7 @@ namespace WebProjesi.Models
         [Display(Name = "Açıklama")]
         public string? Aciklama { get; set; }
 
+        [Range(1, 1440, ErrorMessage = "Hizmet süresi 1 ile 1440 dakika arasında olmalıdır.")]
         [Required(ErrorMessage = "Hizmet süresi zorunludur.")]
         [Display(Name = "Hizmet Süresi")]
         public int HizmetSuresi { get; set; }

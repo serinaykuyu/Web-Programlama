@@ -1,0 +1,61 @@
+﻿@model WebProjesi.Models.Kullanici
+
+@{
+    ViewData["Title"] = "MCP / Yapay Zekâ Erişimi";
+    string endpoint = ViewBag.McpEndpoint as string ?? "/mcp";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-2">MCP (Model Context Protocol) Erişim Bilgileri</h2>
+                <p class="text-muted small mb-4">
+                    Bu kişisel anahtar sayesinde MCP Inspector, Claude Desktop veya VS Code gibi yapay zekâ istemcileri
+                    yalnızca <strong>sizin hesabınızın yetkisiyle</strong> klinik araçlarını çağırabilir.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">MCP Sunucu Adresi (Streamable HTTP)</label>
+                    <div class="input-group">
+                        <input type="text" id="mcpUrl" class="form-control font-monospace" value="@endpoint" readonly />
+                        <button class="btn btn-outline-secondary" type="button" onclick="kopyala('mcpUrl')">Kopyala</button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Kişisel Bearer Anahtarınız</label>
+                    <div class="input-group">
+                        <input type="text" id="mcpKey" class="form-control font-monospace" value="@Model.McpApiKey" readonly />
+                        <button class="btn btn-outline-primary" type="button" onclick="kopyala('mcpKey')">Kopyala</button>
+                    </div>
+                    <div class="form-text">Authorization başlığı: <code>Bearer @Model.McpApiKey</code></div>
+                </div>
+
+                <form asp-action="McpAnahtarYenile" method="post" class="mb-4"
+                      onsubmit="return confirm('Yeni anahtar oluşturulduğunda eski anahtar çalışmayı durdurur. Devam edilsin mi?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Anahtarı Yenile</button>
+                </form>
+
+                <h6 class="fw-semibold">Kullanılabilir MCP Araçları</h6>
+                <ul class="small text-muted mb-0">
+                    <li><code>hizmetleri_listele</code> — Kliniklerde sunulan hizmetleri, süre ve ücretleriyle listeler.</li>
+                    <li><code>evcil_hayvanlarim</code> — Hesabınıza kayıtlı evcil hayvanları ve ID bilgilerini döner.</li>
+                    <li><code>uygun_saatler</code> — Belirli bir hizmet ve tarih için boş hekim ve saatleri listeler.</li>
+                    <li><code>asi_takvimi</code> — Seçilen evcil hayvanın geçmiş ve yaklaşan aşılarını döner.</li>
+                    <li><code>randevu_olustur</code> — Çakışma kontrolü yaparak "Beklemede" durumunda randevu oluşturur.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function kopyala(id) {
+            const el = document.getElementById(id);
+            el.select();
+            navigator.clipboard.writeText(el.value);
+        }
+    </script>
+}

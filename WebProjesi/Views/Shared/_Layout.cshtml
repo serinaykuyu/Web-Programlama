@@ -3,119 +3,99 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Veteriner Kliniği</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - PatiKliniği Veteriner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/WebProjesi.styles.css" asp-append-version="true" />
+    @* Mevcut dosyanda WebProjesi.styles.css gibi bir satır varsa burada koruyabilirsin *@
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Veteriner Kliniği</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+<body class="vet-body">
+    @{
+        var isAuth = User.Identity?.IsAuthenticated == true;
+        var isAdmin = isAuth && User.IsInRole("Admin");
+        var isVet = isAuth && !isAdmin && User.IsInRole("Veteriner");
+    }
+
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg vet-navbar">
+            <div class="container">
+                <a class="vet-brand" asp-controller="Home" asp-action="Index">
+                    <span class="vet-brand-icon" aria-hidden="true">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                            <ellipse cx="12" cy="15.2" rx="4.6" ry="3.7" />
+                            <circle cx="6.7" cy="10.2" r="2.1" />
+                            <circle cx="9.9" cy="7.2" r="2.1" />
+                            <circle cx="14.1" cy="7.2" r="2.1" />
+                            <circle cx="17.3" cy="10.2" r="2.1" />
+                        </svg>
+                    </span>
+                    <span>PatiKliniği</span>
+                </a>
+
+                <button class="navbar-toggler vet-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#vetNavMenu"
+                        aria-controls="vetNavMenu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="vetNavMenu">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="vet-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                               asp-controller="Home" asp-action="Index">
+                                Ana Sayfa
+                            </a>
                         </li>
-                        @*sadece adminler *@
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Klinik" asp-action="Index">Klinikler</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>
-                            </li>
-                        }
-
-                        @*sadece veterinerler *@
-                        @if (User.IsInRole("Veteriner"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" href="#">Randevularım</a>
-                            </li>
-                        }
-
-                        @*sadece hayvan sahipleri *@
-                        @if (User.IsInRole("Uye"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" href="#">Hayvanlarım</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" href="#">Randevu Al</a>
-                            </li>
-                        }
                     </ul>
-                    <ul class="navbar-nav ms-auto align-items-center">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item me-2">
-                                <span class="nav-link text-dark">
-                                    Hoş Geldin, @User.Identity.Name
-									@if (User.IsInRole("Admin"))
-									{
-										<span class="badge bg-primary ms-1">Admin</span>
-									}
-                                    else if (User.IsInRole("Veteriner"))
-                                    {
-                                        <span class="badge bg-success ms-1">Veteriner</span>
-                                    }
-									else if (User.IsInRole("Uye"))
-									{
-										<span class="badge bg-info ms-1">Hayvan Sahibi</span>
-									}
-                                    </span>
-                            </li>
 
-                            <li class="nav-item">
-                                <form asp-controller="Hesap" asp-action="CikisYap" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn-cikis btn-sm">Çıkış Yap</button>
-                                </form>
-							</li>
+                    <div class="d-flex align-items-center gap-2 vet-auth-group">
+                        @if (isAuth)
+                        {
+                            <span class="vet-user-greeting">Hoş Geldin, @User.Identity?.Name</span>
+
+                            @if (isAdmin)
+                            {
+                                <span class="vet-role-pill vet-role-admin">Admin</span>
+                            }
+                            else if (isVet)
+                            {
+                                <span class="vet-role-pill vet-role-vet">Veteriner</span>
+                            }
+                            else
+                            {
+                                <span class="vet-role-pill vet-role-member">Üye</span>
+                            }
+
+                            <form asp-controller="Hesap" asp-action="CikisYap" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="vet-btn vet-btn-pink btn-sm">Çıkış Yap</button>
+                            </form>
                         }
-						else
-						{
-							<li class="nav-item">
-								<a class="nav-link text-dark" asp-area="" asp-controller="Hesap" asp-action="Login">Giriş Yap</a>
-							</li>
-							<li class="nav-item">
-								<a class="nav-link text-dark" asp-area="" asp-controller="Hesap" asp-action="KayitOl">Kayıt Ol</a>
-							</li>
-						}
-                    </ul>
+                        else
+                        {
+                            <a class="vet-btn vet-btn-soft btn-sm" asp-controller="Hesap" asp-action="Login">Giriş Yap</a>
+                            <a class="vet-btn vet-btn-pink btn-sm" asp-controller="Hesap" asp-action="KayitOl">Kayıt Ol</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-			@if (TempData["msj"] != null)
-			{
-				<div class="alert alert-info alert-dismissible fade show" role="alert">
-					@TempData["msj"]
-					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-				</div>
-			}
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Veteriner Kliniği - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="vet-main container py-4 py-md-5">
+        @RenderBody()
+    </main>
+
+    <footer class="vet-footer">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span>&copy; @DateTime.Now.Year Veteriner Kliniği &bull;</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

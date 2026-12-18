@@ -21,6 +21,7 @@ namespace WebProjesi.Controllers
             _hizmetServisi = hizmetServisi;
             _userManager = userManager;
         }
+
         public async Task<IActionResult> Index()
         {
             var veterinerler = await _veterinerServisi.VeterinerleriGetirAsync();
@@ -30,10 +31,11 @@ namespace WebProjesi.Controllers
         public async Task<IActionResult> VeterinerDetay(int id)
         {
             var veteriner = await _veterinerServisi.VeterinerGetirByIdAsync(id);
-            if(veteriner == null)
+            if (veteriner == null)
             {
                 return NotFound();
-            }return View(veteriner);
+            }
+            return View(veteriner);
         }
 
         [HttpGet]
@@ -46,11 +48,33 @@ namespace WebProjesi.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> VeterinerEkle(Veteriner veteriner, List<int> seciliHizmetler)
         {
             ModelState.Remove("Klinik");
             ModelState.Remove("Kullanici");
+
+            if (await _klinikServisi.GetKlinikByIdAsync(veteriner.KlinikId) == null)
+            {
+                ModelState.AddModelError("KlinikId", "Lütfen geçerli bir klinik seçiniz.");
+            }
+
+            if (string.IsNullOrWhiteSpace(veteriner.KullaniciId))
+            {
+                veteriner.KullaniciId = null;
+            }
+            else
+            {
+                var hesap = await _userManager.FindByIdAsync(veteriner.KullaniciId);
+                if (hesap == null || !await _userManager.IsInRoleAsync(hesap, "Veteriner"))
+                {
+                    ModelState.AddModelError("KullaniciId", "Geçerli bir veteriner kullanıcı hesabı seçiniz.");
+                }
+                else if ((await _veterinerServisi.VeterinerleriGetirAsync()).Any(v => v.KullaniciId == veteriner.KullaniciId))
+                {
+                    ModelState.AddModelError("KullaniciId", "Bu kullanıcı hesabı zaten başka bir veteriner profiline bağlı.");
+                }
+            }
 
             if (ModelState.IsValid)
             {
@@ -58,16 +82,17 @@ namespace WebProjesi.Controllers
                 TempData["msj"] = $"{veteriner.AdSoyad} veteriner hekim olarak eklendi.";
                 return RedirectToAction("VeterinerDetay", new { id = veteriner.VeterinerId });
             }
+
             await FormVerileriniDoldurAsync(seciliHizmetler);
             return View(veteriner);
         }
 
         [HttpGet]
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> VeterinerGuncelle(int id)
         {
             var veteriner = await _veterinerServisi.VeterinerGetirByIdAsync(id);
-            if(veteriner == null)
+            if (veteriner == null)
             {
                 return NotFound();
             }
@@ -82,8 +107,35 @@ namespace WebProjesi.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> VeterinerGuncelle(Veteriner veteriner, List<int> seciliHizmetler)
         {
+            if (await _veterinerServisi.VeterinerGetirByIdAsync(veteriner.VeterinerId) == null)
+            {
+                return NotFound();
+            }
+
             ModelState.Remove("Klinik");
             ModelState.Remove("Kullanici");
+
+            if (await _klinikServisi.GetKlinikByIdAsync(veteriner.KlinikId) == null)
+            {
+                ModelState.AddModelError("KlinikId", "Lütfen geçerli bir klinik seçiniz.");
+            }
+
+            if (string.IsNullOrWhiteSpace(veteriner.KullaniciId))
+            {
+                veteriner.KullaniciId = null;
+            }
+            else
+            {
+                var hesap = await _userManager.FindByIdAsync(veteriner.KullaniciId);
+                if (hesap == null || !await _userManager.IsInRoleAsync(hesap, "Veteriner"))
+                {
+                    ModelState.AddModelError("KullaniciId", "Geçerli bir veteriner kullanıcı hesabı seçiniz.");
+                }
+                else if ((await _veterinerServisi.VeterinerleriGetirAsync()).Any(v => v.KullaniciId == veteriner.KullaniciId && v.VeterinerId != veteriner.VeterinerId))
+                {
+                    ModelState.AddModelError("KullaniciId", "Bu kullanıcı hesabı zaten başka bir veteriner profiline bağlı.");
+                }
+            }
 
             if (ModelState.IsValid)
             {
@@ -98,7 +150,7 @@ namespace WebProjesi.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> VeterinerSil(int id)
         {
             var sonuc = await _veterinerServisi.VeterinerSilAsync(id);
@@ -143,16 +195,22 @@ namespace WebProjesi.Controllers
             var klinikler = await _klinikServisi.GetKliniklerAsync();
             ViewBag.Klinikler = new SelectList(klinikler, "KlinikId", "KlinikAdi");
 
-            // Veteriner rolündeki kullanıcı hesaplarını dropdown'a doldurur (randevu eşleşmesi için)
             var veterinerKullanicilar = await _userManager.GetUsersInRoleAsync("Veteriner");
-            var hesapListesi = veterinerKullanicilar.Select(u => new
+            var hesapListesi = veterinerKullanicilar.Select(u =>
             {
-                Id = u.Id,
-                GorunenAd = string.IsNullOrWhiteSpace(u.KullaniciAdi)
-                    ? u.Email
-                    : $"{u.KullaniciAdi} {u.KullaniciSoyadi} ({u.Email})"
+                var adSoyad = $"{u.KullaniciAdi} {u.KullaniciSoyadi}".Trim();
+                return new
+                {
+                    Id = u.Id,
+                    AdSoyad = adSoyad,
+                    GorunenAd = string.IsNullOrWhiteSpace(adSoyad)
+                        ? u.Email ?? ""
+                        : $"{adSoyad} ({u.Email})"
+                };
             }).ToList();
+
             ViewBag.VeterinerHesaplari = new SelectList(hesapListesi, "Id", "GorunenAd");
+            ViewBag.HesapAdSoyadMap = hesapListesi.ToDictionary(h => h.Id, h => h.AdSoyad);
 
             ViewBag.TumHizmetler = await _hizmetServisi.GetHizmetlerAsync();
             ViewBag.SeciliHizmetIdler = seciliHizmetler ?? new List<int>();

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using System.Security.Cryptography;
 using WebProjesi.Models;
 
 namespace WebProjesi.Data
@@ -37,39 +38,11 @@ namespace WebProjesi.Data
                     await userManager.AddToRoleAsync(adminKullanici, "Admin");
                 }
             }
-
-            string veterinerEmail = "veteriner@sakarya.edu.tr";
-            if (await userManager.FindByEmailAsync(veterinerEmail) is null)
+            var anahtarsizKullanicilar = userManager.Users.Where(u => string.IsNullOrEmpty(u.McpApiKey)).ToList();
+            foreach (var kullanici in anahtarsizKullanicilar)
             {
-                var veterinerKullanici = new Kullanici
-                {
-                    UserName = veterinerEmail,
-                    Email = veterinerEmail,
-                    KullaniciAdi = "",
-                    KullaniciSoyadi = "",
-                    EmailConfirmed = true
-                };
-
-                var sonuc = await userManager.CreateAsync(veterinerKullanici, "sau");
-                if (sonuc.Succeeded)
-                    await userManager.AddToRoleAsync(veterinerKullanici, "Veteriner");
-            }
-
-            string uyeEmail = "uye@sakarya.edu.tr";
-            if (await userManager.FindByEmailAsync(uyeEmail) is null)
-            {
-                var uyeKullanici = new Kullanici
-                {
-                    UserName = uyeEmail,
-                    Email = uyeEmail,
-                    KullaniciAdi = "",
-                    KullaniciSoyadi = "",
-                    EmailConfirmed = true
-                };
-
-                var sonuc = await userManager.CreateAsync(uyeKullanici, "sau");
-                if (sonuc.Succeeded)
-                    await userManager.AddToRoleAsync(uyeKullanici, "Uye");
+                kullanici.McpApiKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+                await userManager.UpdateAsync(kullanici);
             }
         }
     }

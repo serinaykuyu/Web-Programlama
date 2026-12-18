@@ -48,7 +48,7 @@
                     {
                         <a asp-action="VeterinerGuncelle" asp-route-id="@item.VeterinerId" class="btn btn-sm btn-warning">Güncelle</a>
                         <form asp-action="VeterinerSil" asp-route-id="@item.VeterinerId" method="post" class="d-inline"
-                              onsubmit="return confirm('@item.AdSoyad hekimini silmek istediğinize emin misiniz?');">
+                              onsubmit="return confirm('Bu hekimi silmek istediğinize emin misiniz?');">
                             <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                         </form>
                     }

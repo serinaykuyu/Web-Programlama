@@ -34,7 +34,12 @@ namespace WebProjesi.Services
         }
         public async Task KlinikGuncelleAsync(Klinik klinik)
         {
-            _context.Klinikler.Update(klinik);
+            var mevcut = await _context.Klinikler.FirstOrDefaultAsync(k => k.KlinikId == klinik.KlinikId);
+            if (mevcut == null) return;
+
+            mevcut.KlinikAdi = klinik.KlinikAdi;
+            mevcut.AcilisSaati = klinik.AcilisSaati;
+            mevcut.KapanisSaati = klinik.KapanisSaati;
             await _context.SaveChangesAsync();
         }
         public async Task<(bool Basarili, string Mesaj)> KlinikSilAsync(int id)

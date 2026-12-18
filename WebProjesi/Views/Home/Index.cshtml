@@ -1,8 +1,411 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
+
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isAdmin = isAuth && User.IsInRole("Admin");
+    var isVet = isAuth && !isAdmin && User.IsInRole("Veteriner");
+    var isMember = isAuth && !isAdmin && !isVet;
+    var kullanici = User.Identity?.Name ?? "";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="vet-hero">
+    <svg class="vet-hero-paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <ellipse cx="12" cy="15.2" rx="4.6" ry="3.7" />
+        <circle cx="6.7" cy="10.2" r="2.1" />
+        <circle cx="9.9" cy="7.2" r="2.1" />
+        <circle cx="14.1" cy="7.2" r="2.1" />
+        <circle cx="17.3" cy="10.2" r="2.1" />
+    </svg>
+
+    @if (isAdmin)
+    {
+        <span class="vet-role-pill vet-role-admin">Yönetici Paneli</span>
+        <h1 class="vet-hero-title">Hoş geldin, @kullanici</h1>
+        <p class="vet-hero-subtitle">
+            Klinik şubelerini, hizmetleri, veteriner ekibini, evcil hayvan kayıtlarını, randevuları ve raporları buradan tek noktadan yönetebilirsin.
+        </p>
+    }
+    else if (isVet)
+    {
+        <span class="vet-role-pill vet-role-vet">Veteriner Paneli</span>
+        <h1 class="vet-hero-title">İyi çalışmalar, @kullanici</h1>
+        <p class="vet-hero-subtitle">
+            Günlük randevuları inceleyebilir, hasta kayıtlarını takip edebilir ve sunulan hizmet bilgilerine hızla ulaşabilirsin.
+        </p>
+    }
+    else if (isMember)
+    {
+        <span class="vet-role-pill vet-role-member">Üye Paneli</span>
+        <h1 class="vet-hero-title">Hoş geldin, @kullanici</h1>
+        <p class="vet-hero-subtitle">
+            Minik dostlarının kayıtlarını düzenle, uygun saatlerde randevu al ve kliniklerimizi kolayca incele.
+        </p>
+    }
+    else
+    {
+        <span class="vet-role-pill vet-role-purple vet-role-admin">Veteriner Kliniği</span>
+        <h1 class="vet-hero-title">Sevimli dostlarınız için sıcak ve düzenli klinik bakımı</h1>
+        <p class="vet-hero-subtitle">
+            Kliniklerimizi, hizmetlerimizi ve uzman veterinerlerimizi inceleyebilir; üye girişi yaparak evcil hayvan kayıtlarınızı ve randevularınızı yönetebilirsiniz.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="vet-btn" asp-controller="Hesap" asp-action="Login">Giriş Yap</a>
+            <a class="vet-btn vet-btn-pink" asp-controller="Hesap" asp-action="KayitOl">Kayıt Ol</a>
+        </div>
+    }
+</section>
+
+@if (isAdmin)
+{
+    <h2 class="vet-section-title">
+        <span class="vet-section-dot vet-dot-blue"></span>
+        Klinik &amp; Kadro Yönetimi
+    </h2>
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-blue" asp-controller="Klinik" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M12 7v4M10 9h4" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Klinikler</div>
+                <div class="vet-card-desc">Şubeleri ekle, çalışma bilgilerini ve adres detaylarını güncelle.</div>
+                <span class="vet-card-action">Yönet &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-pink" asp-controller="Hizmet" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Hizmetler</div>
+                <div class="vet-card-desc">Muayene, aşı ve bakım hizmetleri ile ücret ve süre ayarları.</div>
+                <span class="vet-card-action">Yönet &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-purple" asp-controller="Veteriner" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+                        <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                        <circle cx="20" cy="10" r="2" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Veterinerler</div>
+                <div class="vet-card-desc">Hekim profillerini, uzmanlık alanlarını ve klinik atamalarını düzenle.</div>
+                <span class="vet-card-action">Yönet &rarr;</span>
+            </a>
+        </div>
+    </div>
+
+    <h2 class="vet-section-title">
+        <span class="vet-section-dot vet-dot-pink"></span>
+        Hasta, Randevu &amp; Raporlar
+    </h2>
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-pink" asp-controller="EvcilHayvan" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <ellipse cx="12" cy="15.2" rx="4.5" ry="3.6" />
+                        <circle cx="6.8" cy="10.2" r="2" />
+                        <circle cx="10" cy="7.2" r="2" />
+                        <circle cx="14" cy="7.2" r="2" />
+                        <circle cx="17.2" cy="10.2" r="2" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Evcil Hayvanlar</div>
+                <div class="vet-card-desc">Kayıtlı tüm pati profillerini, tür/ırk ve sahip bilgilerini görüntüle.</div>
+                <span class="vet-card-action">İncele &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-blue" asp-controller="Randevu" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="4" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Randevular</div>
+                <div class="vet-card-desc">Randevu taleplerini onayla, güncelle ve klinik yoğunluğunu takip et.</div>
+                <span class="vet-card-action">Aç &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-purple" asp-controller="Rapor" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18" />
+                        <path d="M7 14l4-4 3 3 5-6" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Raporlar</div>
+                <div class="vet-card-desc">Randevu istatistiklerini ve klinik özet raporlarını incele.</div>
+                <span class="vet-card-action">Görüntüle &rarr;</span>
+            </a>
+        </div>
+    </div>
+
+    <h2 class="vet-section-title">
+        <span class="vet-section-dot vet-dot-purple"></span>
+        Entegrasyon &amp; Erişim
+    </h2>
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-purple" asp-controller="Hesap" asp-action="McpErisim">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="15" r="4" />
+                        <path d="M10.85 12.15L19 4M16 7l3 3M13.5 9.5l2 2" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">MCP Erişim</div>
+                <div class="vet-card-desc">Kişisel API/Bearer anahtarını görüntüle veya yenile.</div>
+                <span class="vet-card-action">Anahtara Git &rarr;</span>
+            </a>
+        </div>
+    </div>
+}
+else if (isVet)
+{
+    <h2 class="vet-section-title">
+        <span class="vet-section-dot vet-dot-blue"></span>
+        Günlük Çalışma Alanı
+    </h2>
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-blue" asp-controller="Randevu" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="4" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Randevular</div>
+                <div class="vet-card-desc">Bekleyen ve planlanmış muayene randevularını görüntüle.</div>
+                <span class="vet-card-action">Aç &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-pink" asp-controller="EvcilHayvan" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <ellipse cx="12" cy="15.2" rx="4.5" ry="3.6" />
+                        <circle cx="6.8" cy="10.2" r="2" />
+                        <circle cx="10" cy="7.2" r="2" />
+                        <circle cx="14" cy="7.2" r="2" />
+                        <circle cx="17.2" cy="10.2" r="2" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Evcil Hayvanlar</div>
+                <div class="vet-card-desc">Hasta profillerine ve bakım geçmişlerine hızlıca ulaş.</div>
+                <span class="vet-card-action">İncele &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-purple" asp-controller="Hizmet" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Hizmetler</div>
+                <div class="vet-card-desc">Klinikte uygulanan hizmetlerin detaylarını kontrol et.</div>
+                <span class="vet-card-action">Görüntüle &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-blue" asp-controller="Klinik" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Klinikler</div>
+                <div class="vet-card-desc">Şube bilgilerini ve iletişim detaylarını incele.</div>
+                <span class="vet-card-action">Görüntüle &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-purple" asp-controller="Hesap" asp-action="McpErisim">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="15" r="4" />
+                        <path d="M10.85 12.15L19 4M16 7l3 3" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">MCP Erişim</div>
+                <div class="vet-card-desc">Kişisel MCP bağlantı anahtarını yönet.</div>
+                <span class="vet-card-action">Anahtara Git &rarr;</span>
+            </a>
+        </div>
+    </div>
+}
+else if (isMember)
+{
+    <h2 class="vet-section-title">
+        <span class="vet-section-dot vet-dot-pink"></span>
+        İşlemlerim
+    </h2>
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-pink" asp-controller="EvcilHayvan" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <ellipse cx="12" cy="15.2" rx="4.5" ry="3.6" />
+                        <circle cx="6.8" cy="10.2" r="2" />
+                        <circle cx="10" cy="7.2" r="2" />
+                        <circle cx="14" cy="7.2" r="2" />
+                        <circle cx="17.2" cy="10.2" r="2" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Evcil Hayvanlarım</div>
+                <div class="vet-card-desc">Kayıtlı dostlarını görüntüle, düzenle veya yeni dost ekle.</div>
+                <span class="vet-card-action">Listeye Git &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-blue" asp-controller="Randevu" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="4" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Randevularım</div>
+                <div class="vet-card-desc">Yeni muayene randevusu al ve geçmiş randevularını takip et.</div>
+                <span class="vet-card-action">Randevularım &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-purple" asp-controller="Hesap" asp-action="McpErisim">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="15" r="4" />
+                        <path d="M10.85 12.15L19 4M16 7l3 3" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">MCP Erişim</div>
+                <div class="vet-card-desc">Kişisel MCP anahtarını görüntüle ve yenile.</div>
+                <span class="vet-card-action">Anahtara Git &rarr;</span>
+            </a>
+        </div>
+    </div>
+
+    <h2 class="vet-section-title">
+        <span class="vet-section-dot vet-dot-blue"></span>
+        Kliniğimizi Keşfet
+    </h2>
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-blue" asp-controller="Klinik" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Klinikler</div>
+                <div class="vet-card-desc">Sana en yakın şubelerimizi ve çalışma saatlerini gör.</div>
+                <span class="vet-card-action">İncele &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-pink" asp-controller="Hizmet" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Hizmetler</div>
+                <div class="vet-card-desc">Sunulan bakım, aşı ve muayene hizmetlerini incele.</div>
+                <span class="vet-card-action">İncele &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-purple" asp-controller="Veteriner" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+                        <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                        <circle cx="20" cy="10" r="2" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Veterinerler</div>
+                <div class="vet-card-desc">Deneyimli veteriner hekimlerimizle tanış.</div>
+                <span class="vet-card-action">Tanış &rarr;</span>
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <h2 class="vet-section-title">
+        <span class="vet-section-dot vet-dot-purple"></span>
+        Neler Sunuyoruz?
+    </h2>
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-blue" asp-controller="Klinik" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Klinikler</div>
+                <div class="vet-card-desc">Modern şubelerimiz, konum bilgileri ve iletişim detayları.</div>
+                <span class="vet-card-action">İncele &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-pink" asp-controller="Hizmet" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Hizmetler</div>
+                <div class="vet-card-desc">Aşı, muayene, diş bakımı ve genel sağlık hizmetleri.</div>
+                <span class="vet-card-action">Keşfet &rarr;</span>
+            </a>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="vet-dash-card vet-card-purple" asp-controller="Veteriner" asp-action="Index">
+                <div class="vet-card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+                        <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                        <circle cx="20" cy="10" r="2" />
+                    </svg>
+                </div>
+                <div class="vet-card-title">Veterinerler</div>
+                <div class="vet-card-desc">Alanında uzman ve sevecen hekim kadromuzu inceleyin.</div>
+                <span class="vet-card-action">Görüntüle &rarr;</span>
+            </a>
+        </div>
+    </div>
+}

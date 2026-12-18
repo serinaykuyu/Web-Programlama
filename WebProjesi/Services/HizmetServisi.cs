@@ -12,7 +12,7 @@ namespace WebProjesi.Services
             _context = context;
         }
 
-        public async Task<Hizmet> GetHizmetByIdAsync(int id)
+        public async Task<Hizmet?> GetHizmetByIdAsync(int id)
         {
             return await _context.Hizmetler.Include(h => h.Klinik).FirstOrDefaultAsync(h => h.HizmetId == id);
         }
@@ -30,7 +30,14 @@ namespace WebProjesi.Services
 
         public async Task HizmetGuncelleAsync(Hizmet hizmet)
         {
-            _context.Hizmetler.Update(hizmet);
+            var mevcut = await _context.Hizmetler.FirstOrDefaultAsync(h => h.HizmetId == hizmet.HizmetId);
+            if (mevcut == null) return;
+
+            mevcut.HizmetAdi = hizmet.HizmetAdi;
+            mevcut.Aciklama = hizmet.Aciklama;
+            mevcut.HizmetSuresi = hizmet.HizmetSuresi;
+            mevcut.Ucret = hizmet.Ucret;
+            mevcut.KlinikId = hizmet.KlinikId;
             await _context.SaveChangesAsync();
         }
 
@@ -48,9 +55,7 @@ namespace WebProjesi.Services
                 return (false, $"{hizmet.HizmetAdi} hizmetine bağlı {randevuSayisi} adet randevu bulunduğu için silinemez.");
             }
 
-            var veterinerIliskileri = await _context.VeterinerHizmetler
-                .Where(vh => vh.HizmetId == id)
-                .ToListAsync();
+            var veterinerIliskileri = await _context.VeterinerHizmetler.Where(vh => vh.HizmetId == id).ToListAsync();
             _context.VeterinerHizmetler.RemoveRange(veterinerIliskileri);
 
             _context.Hizmetler.Remove(hizmet);

@@ -1,14 +1,43 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using WebProjesi.Models;
+using WebProjesi.Services;
 
 namespace WebProjesi.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ILogger<HomeController> _logger;
+        private readonly IKlinikServisi _klinikServisi;
+        private readonly IHizmetServisi _hizmetServisi;
+        private readonly IVeterinerServisi _veterinerServisi;
+
+        public HomeController(
+            ILogger<HomeController> logger,
+            IKlinikServisi klinikServisi,
+            IHizmetServisi hizmetServisi,
+            IVeterinerServisi veterinerServisi)
         {
-            return View();
+            _logger = logger;
+            _klinikServisi = klinikServisi;
+            _hizmetServisi = hizmetServisi;
+            _veterinerServisi = veterinerServisi;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var klinikler = await _klinikServisi.GetKliniklerAsync();
+            var hizmetler = await _hizmetServisi.GetHizmetlerAsync();
+            var veterinerler = await _veterinerServisi.VeterinerleriGetirAsync();
+
+            var model = new HomeViewModel
+            {
+                KlinikSayisi = klinikler.Count,
+                VeterinerSayisi = veterinerler.Count,
+                HizmetSayisi = hizmetler.Count,
+                Klinikler = klinikler.OrderBy(k => k.KlinikAdi).ToList()
+            };
+            return View(model);
         }
 
         public IActionResult Privacy()

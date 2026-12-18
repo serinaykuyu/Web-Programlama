@@ -4,7 +4,11 @@
     ViewData["Title"] = "Veteriner Güncelle";
     var tumHizmetler = ViewBag.TumHizmetler as List<WebProjesi.Models.Hizmet> ?? new List<WebProjesi.Models.Hizmet>();
     var seciliHizmetler = ViewBag.SeciliHizmetIdler as List<int> ?? new List<int>();
+    var hesapAdSoyadMap = ViewBag.HesapAdSoyadMap as Dictionary<string, string> ?? new Dictionary<string, string>();
 }
+
+<h2>Veteriner Güncelle</h2>
+<hr />
 
 <div class="row">
     <div class="col-md-6">
@@ -35,6 +39,7 @@
                 <select asp-for="KullaniciId" class="form-select" asp-items="ViewBag.VeterinerHesaplari">
                     <option value="">-- Hesap Bağlı Değil --</option>
                 </select>
+                <span asp-validation-for="KullaniciId" class="text-danger small"></span>
             </div>
 
             <div class="mb-3">
@@ -79,5 +84,15 @@
 
         document.getElementById('klinikSec')?.addEventListener('change', () => hizmetleriFiltrele(false));
         hizmetleriFiltrele(true);
+
+        const hesapAdSoyad = @Json.Serialize(hesapAdSoyadMap);
+        const kullaniciSec = document.getElementById('KullaniciId');
+        const adSoyadInput = document.getElementById('AdSoyad');
+
+        kullaniciSec?.addEventListener('change', function() {
+            if (this.value && hesapAdSoyad[this.value] && adSoyadInput) {
+                adSoyadInput.value = hesapAdSoyad[this.value];
+            }
+        });
     </script>
 }

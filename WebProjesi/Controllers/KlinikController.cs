@@ -34,6 +34,10 @@ namespace WebProjesi.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> KlinikKaydet(Klinik klinik)    //formdan gelen bilgileri veritabanına kaydetmek için kullanılır
         {
+            if (klinik.AcilisSaati.HasValue && klinik.KapanisSaati.HasValue && klinik.AcilisSaati >= klinik.KapanisSaati)
+            {
+                ModelState.AddModelError("KapanisSaati", "Kapanış saati açılış saatinden sonra olmalıdır.");
+            }
             if (ModelState.IsValid)
             {
                 await klinikServisi.KlinikEkleAsync(klinik);
@@ -66,6 +70,12 @@ namespace WebProjesi.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> KlinikGuncelle(Klinik klinik)
         {
+            if (await klinikServisi.GetKlinikByIdAsync(klinik.KlinikId) == null) return NotFound();
+
+            if (klinik.AcilisSaati.HasValue && klinik.KapanisSaati.HasValue && klinik.AcilisSaati >= klinik.KapanisSaati)
+            {
+                ModelState.AddModelError("KapanisSaati", "Kapanış saati açılış saatinden sonra olmalıdır.");
+            }
             if (ModelState.IsValid)
             {
                 await klinikServisi.KlinikGuncelleAsync(klinik);
@@ -76,6 +86,8 @@ namespace WebProjesi.Controllers
             return View(klinik);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> KlinikSil(int id)
         {
@@ -86,7 +98,6 @@ namespace WebProjesi.Controllers
             }
 
             var sonuc = await klinikServisi.KlinikSilAsync(id);
-
             TempData["msj"] = sonuc.Mesaj;
             return RedirectToAction("Index");
         }

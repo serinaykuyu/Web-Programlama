@@ -25,43 +25,35 @@
             <th>
                 @Html.DisplayNameFor(model => model.KapanisSaati)
             </th>
-
-            @*
-                bunlar klinikDetay kısmında olcak burada değil
-            <th>
-                @Html.DisplayNameFor(model => model.Hizmetler)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Veterinerler)
-            </th>
-            *@
-
             <th style="width: 240px;">İşlemler</th>
         </tr>
     </thead>
     <tbody>
 
-         @foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.KlinikAdi)
-            </td>
-            <td>
-			    @item.AcilisSaati?.ToString("HH:mm")
-            </td>
-            <td>
-				@item.KapanisSaati?.ToString("HH:mm")
-            </td>
-            <td>
-                <a asp-action="KlinikDetay" asp-route-id="@item.KlinikId" class="btn btn-sm btn-info text-white">Klinik Detayı</a>   @*admin dışı roller de yapabilir ama gerisi sadece admin*@
+        @foreach (var item in Model) {
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.KlinikAdi)
+                </td>
+                <td>
+                    @item.AcilisSaati?.ToString("HH:mm")
+                </td>
+                <td>
+                    @item.KapanisSaati?.ToString("HH:mm")
+                </td>
+                <td>
+                    <a asp-action="KlinikDetay" asp-route-id="@item.KlinikId" class="btn btn-sm btn-info text-white">Klinik Detayı</a>   @*admin dışı roller de yapabilir ama gerisi sadece admin*@
 
-				@if (User.IsInRole("Admin"))
-				{
-					<a asp-action="KlinikGuncelle" asp-route-id="@item.KlinikId" class="btn btn-sm btn-warning text-white">Güncelle</a>
-					<a asp-action="KlinikSil" asp-route-id="@item.KlinikId" class="btn btn-sm btn-danger" onclick="return confirm('@item.KlinikAdi kliniğini silmek istediğinizden emin misiniz?');">Sil</a>
-				}
-            </td>
-        </tr>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="KlinikGuncelle" asp-route-id="@item.KlinikId" class="btn btn-sm btn-warning text-white">Güncelle</a>
+                        <form asp-action="KlinikSil" asp-route-id="@item.KlinikId" method="post" class="d-inline"
+                            onsubmit="return confirm('Bu kliniği silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    }
+                </td>
+            </tr>
         }
     </tbody>
 </table>

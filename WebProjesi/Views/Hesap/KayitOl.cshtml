@@ -1,12 +1,13 @@
 ﻿@model KayitViewModel
 @{
-	ViewData["Title"] = "Kayıt Ol";
+    ViewData["Title"] = "Kayıt Ol";
+    bool klinikVarMi = ViewBag.KlinikVarMi as bool? ?? false;
 }
 <div class="container mt-4" style="max-width: 500px;">
-	<h2>Kayıt Ol</h2>
+    <h2>Kayıt Ol</h2>
 
     <form asp-controller="Hesap" asp-action="KayitOl" method="post">
-		<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>      @*ModelState hatalarını gösterir*@
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>      @*ModelState hatalarını gösterir*@
 
         <div class="mb-3">
             <label asp-for="KullaniciAdi" class="form-label"></label>
@@ -40,11 +41,35 @@
 
         <div class="mb-3">
             <label asp-for="Rol" class="form-label"></label>
-            <select asp-for="Rol" class="form-select">
+            <select asp-for="Rol" id="rolSec" class="form-select">
                 <option value="Uye">Hayvan Sahibi</option>
                 <option value="Veteriner">Veteriner</option>
             </select>
-			<span asp-validation-for="Rol" class="text-danger"></span>
+            <span asp-validation-for="Rol" class="text-danger"></span>
+        </div>
+
+        <div id="veterinerAlanlari" style="display: none;">
+            @if (!klinikVarMi)
+            {
+                <div class="alert alert-warning small">
+                    Sistemde henüz kayıtlı klinik bulunmadığı için veteriner kaydı tamamlanamaz. Önce Admin hesabıyla klinik eklenmelidir.
+                </div>
+            }
+
+            <div class="mb-3">
+                <label for="uzmanlikAlani" class="form-label">Uzmanlık Alanı</label>
+                <input type="text" id="uzmanlikAlani" name="uzmanlikAlani" value="@ViewBag.UzmanlikAlani"
+                       class="form-control" placeholder="Örn: Genel Cerrahi, Dahiliye" />
+                <span class="text-danger small">@Html.ValidationMessage("UzmanlikAlani")</span>
+            </div>
+
+            <div class="mb-3">
+                <label for="klinikId" class="form-label">Çalıştığı Klinik</label>
+                <select id="klinikId" name="klinikId" class="form-select" asp-items="ViewBag.Klinikler">
+                    <option value="">-- Klinik Seçin --</option>
+                </select>
+                <span class="text-danger small">@Html.ValidationMessage("KlinikId")</span>
+            </div>
         </div>
 
         <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
@@ -52,13 +77,28 @@
 </div>
 
 @section Scripts {
-	<partial name="_ValidationScriptsPartial" />
-	<script>
-		function sifreGoster() {
-			var input = document.getElementById("sifreInput");
-			var checkBox = document.getElementById("sifreGosterCheck");
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function sifreGoster() {
+            var input = document.getElementById("sifreInput");
+            var checkBox = document.getElementById("sifreGosterCheck");
 
-			input.type = checkBox.checked ? "text" : "password";
-		}
-	</script>
+            input.type = checkBox.checked ? "text" : "password";
+        }
+
+        const rolSec = document.getElementById("rolSec");
+        const veterinerAlanlari = document.getElementById("veterinerAlanlari");
+        const uzmanlikInput = document.getElementById("uzmanlikAlani");
+        const klinikSelect = document.getElementById("klinikId");
+
+        function veterinerAlanlariniGuncelle() {
+            const veterinerMi = rolSec && rolSec.value === "Veteriner";
+            veterinerAlanlari.style.display = veterinerMi ? "block" : "none";
+            if (uzmanlikInput) uzmanlikInput.required = veterinerMi;
+            if (klinikSelect) klinikSelect.required = veterinerMi;
+        }
+
+        rolSec?.addEventListener("change", veterinerAlanlariniGuncelle);
+        veterinerAlanlariniGuncelle();
+</script>
 }

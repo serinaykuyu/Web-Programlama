@@ -1,0 +1,118 @@
+@model IEnumerable<WebProjesi.Models.Randevu>
+@using WebProjesi.Models
+
+@{
+    ViewData["Title"] = User.IsInRole("Admin") ? "Tüm Randevular" : "Randevularım";
+    var seciliDurum = ViewBag.SeciliDurum as RandevuDurumu?;
+    bool vetBagliDegil = User.IsInRole("Veteriner") && !User.IsInRole("Admin") && (ViewBag.VeterinerProfiliBagli as bool?) == false;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@ViewData["Title"]</h2>
+    @if (User.IsInRole("Uye") || User.IsInRole("Admin"))
+    {
+        <a asp-action="RandevuAl" class="btn btn-primary">+ Yeni Randevu Al</a>
+    }
+</div>
+
+@if (vetBagliDegil)
+{
+    <div class="alert alert-warning">
+        Hesabınız henüz bir veteriner hekim profiline bağlanmamış. Admin panelindeki <strong>Veterinerler → Güncelle</strong> ekranından bu hesap bir hekime bağlandığında randevularınız burada görünecektir.
+    </div>
+}
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+    <a asp-action="Index" class="btn btn-sm @(seciliDurum == null ? "btn-dark" : "btn-outline-dark")">Tümü</a>
+    <a asp-action="Index" asp-route-durum="@RandevuDurumu.Beklemede" class="btn btn-sm @(seciliDurum == RandevuDurumu.Beklemede ? "btn-warning" : "btn-outline-warning")">Beklemede</a>
+    <a asp-action="Index" asp-route-durum="@RandevuDurumu.Onaylandi" class="btn btn-sm @(seciliDurum == RandevuDurumu.Onaylandi ? "btn-primary" : "btn-outline-primary")">Onaylandı</a>
+    <a asp-action="Index" asp-route-durum="@RandevuDurumu.Tamamlandi" class="btn btn-sm @(seciliDurum == RandevuDurumu.Tamamlandi ? "btn-success" : "btn-outline-success")">Tamamlandı</a>
+    <a asp-action="Index" asp-route-durum="@RandevuDurumu.IptalEdildi" class="btn btn-sm @(seciliDurum == RandevuDurumu.IptalEdildi ? "btn-danger" : "btn-outline-danger")">İptal Edildi</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border">
+        Seçilen kritere uygun randevu bulunmuyor.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih / Saat</th>
+                <th>Evcil Hayvan</th>
+                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                {
+                    <th>Sahibi</th>
+                }
+                <th>Hizmet / Klinik</th>
+                <th>Veteriner</th>
+                <th>Süre / Ücret</th>
+                <th>Durum</th>
+                <th style="width: 220px;">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                string rozetSinifi = item.Durum switch
+                {
+                    RandevuDurumu.Beklemede => "bg-warning text-dark",
+                    RandevuDurumu.Onaylandi => "bg-primary",
+                    RandevuDurumu.Tamamlandi => "bg-success",
+                    RandevuDurumu.IptalEdildi => "bg-danger",
+                    _ => "bg-secondary"
+                };
+
+                string durumMetni = item.Durum switch
+                {
+                    RandevuDurumu.Beklemede => "Beklemede",
+                    RandevuDurumu.Onaylandi => "Onaylandı",
+                    RandevuDurumu.Tamamlandi => "Tamamlandı",
+                    RandevuDurumu.IptalEdildi => "İptal Edildi",
+                    _ => item.Durum.ToString()
+                };
+
+                <tr>
+                    <td>@item.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@item.EvcilHayvan?.Ad <span class="text-muted small">(@item.EvcilHayvan?.Tur)</span></td>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                    {
+                        <td>
+                            @(string.IsNullOrWhiteSpace(item.EvcilHayvan?.Sahip?.KullaniciAdi)
+                                ? item.EvcilHayvan?.Sahip?.Email
+                                : $"{item.EvcilHayvan.Sahip.KullaniciAdi} {item.EvcilHayvan.Sahip.KullaniciSoyadi}")
+                        </td>
+                    }
+                    <td>
+                        @item.Hizmet?.HizmetAdi
+                        <div class="text-muted small">@item.Veteriner?.Klinik?.KlinikAdi</div>
+                    </td>
+                    <td>@item.Veteriner?.AdSoyad</td>
+                    <td>@item.SureDakika dk / @item.Ucret.ToString("C2")</td>
+                    <td><span class="badge @rozetSinifi">@durumMetni</span></td>
+                    <td>
+                        <a asp-action="RandevuDetay" asp-route-id="@item.RandevuId" class="btn btn-sm btn-info text-white">Detay</a>
+                        @if (item.Durum == RandevuDurumu.Beklemede || item.Durum == RandevuDurumu.Onaylandi)
+                        {
+                            <form asp-action="RandevuIptalEt" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="randevuId" value="@item.RandevuId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal</button>
+                            </form>
+                        }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <form asp-action="RandevuSil" asp-route-id="@item.RandevuId" method="post" class="d-inline"
+                                  onsubmit="return confirm('Randevu kaydını kalıcı olarak silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

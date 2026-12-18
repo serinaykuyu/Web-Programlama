@@ -4,24 +4,27 @@
     ViewData["Title"] = "Veteriner Ekle";
     var tumHizmetler = ViewBag.TumHizmetler as List<WebProjesi.Models.Hizmet> ?? new List<WebProjesi.Models.Hizmet>();
     var seciliHizmetler = ViewBag.SeciliHizmetIdler as List<int> ?? new List<int>();
+    var hesapAdSoyadMap = ViewBag.HesapAdSoyadMap as Dictionary<string, string> ?? new Dictionary<string, string>();
 }
 
+<h2>Yeni Veteriner Ekle</h2>
 <hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="VeterinerEkle" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="form-group">
-                <label asp-for="AdSoyad" class="control-label"></label>
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="VeterinerEkle" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
                 <input asp-for="AdSoyad" class="form-control" />
-                <span asp-validation-for="AdSoyad" class="text-danger"></span>
+                <span asp-validation-for="AdSoyad" class="text-danger small"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="UzmanlikAlani" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="UzmanlikAlani" class="form-label"></label>
                 <input asp-for="UzmanlikAlani" class="form-control" />
-                <span asp-validation-for="UzmanlikAlani" class="text-danger"></span>
+                <span asp-validation-for="UzmanlikAlani" class="text-danger small"></span>
             </div>
 
             <div class="mb-3">
@@ -37,6 +40,7 @@
                 <select asp-for="KullaniciId" class="form-select" asp-items="ViewBag.VeterinerHesaplari">
                     <option value="">-- Hesap Bağlama (Daha Sonra Seçilebilir) --</option>
                 </select>
+                <span asp-validation-for="KullaniciId" class="text-danger small"></span>
                 <div class="form-text">Veteriner rolüyle giriş yapan hesabın kendi randevularını görmesi için bağlanır.</div>
             </div>
 
@@ -99,5 +103,19 @@
 
         document.getElementById('klinikSec')?.addEventListener('change', hizmetleriFiltrele);
         hizmetleriFiltrele();
+
+        const hesapAdSoyad = @Json.Serialize(hesapAdSoyadMap);
+        const kullaniciSec = document.getElementById('KullaniciId');
+        const adSoyadInput = document.getElementById('AdSoyad');
+
+        kullaniciSec?.addEventListener('change', function() {
+            if (!adSoyadInput) return;
+
+            if (this.value && hesapAdSoyad[this.value]) {
+                adSoyadInput.value = hesapAdSoyad[this.value];
+            } else if (!this.value) {
+                adSoyadInput.value = '';
+            }
+        });
     </script>
 }

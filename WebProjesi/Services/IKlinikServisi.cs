@@ -5,7 +5,7 @@ namespace WebProjesi.Services
 {
     public interface IKlinikServisi
     {
-        Task<List<Klinik>> GetKliniklerAsync();     //tğm klinikler
+        Task<List<Klinik>> GetKliniklerAsync();     //tüm klinikler
         Task<Klinik?> GetKlinikByIdAsync(int id);    //specific bir kliniği getirir
         Task<Klinik?> GetKlinikDetayAsync(int id);  //klinik detayını getirir
         Task KlinikEkleAsync(Klinik klinik);

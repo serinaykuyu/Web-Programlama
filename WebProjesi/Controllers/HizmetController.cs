@@ -46,9 +46,15 @@ namespace WebProjesi.Controllers
         {
             ModelState.Remove("Klinik"); //kliniği formda girmiyoruz o yüzden model state'den çıkartıyoruz
 
+            if (await _klinikServisi.GetKlinikByIdAsync(hizmet.KlinikId) == null)
+            {
+                ModelState.AddModelError("KlinikId", "Lütfen geçerli bir klinik seçiniz.");
+            }
+
             if (ModelState.IsValid)
             {
                 await _hizmetServisi.HizmetEkleAsync(hizmet);
+                TempData["msj"] = $"{hizmet.HizmetAdi} hizmeti kaydedildi.";
                 return RedirectToAction("Index");
             }
             await DropDownlariDoldur();
@@ -73,10 +79,19 @@ namespace WebProjesi.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> HizmetGuncelle(Hizmet hizmet)
         {
+            if (await _hizmetServisi.GetHizmetByIdAsync(hizmet.HizmetId) == null)
+            {
+                return NotFound();
+            }
             ModelState.Remove("Klinik"); //kliniği formda girmiyoruz o yüzden model state'den çıkartıyoruz
+            if (await _klinikServisi.GetKlinikByIdAsync(hizmet.KlinikId) == null)
+            {
+                ModelState.AddModelError("KlinikId", "Lütfen geçerli bir klinik seçiniz.");
+            }
             if (ModelState.IsValid)
             {
                 await _hizmetServisi.HizmetGuncelleAsync(hizmet);
+                TempData["msj"] = $"{hizmet.HizmetAdi} hizmeti güncellendi.";
                 return RedirectToAction("Index");
             }
             await DropDownlariDoldur();

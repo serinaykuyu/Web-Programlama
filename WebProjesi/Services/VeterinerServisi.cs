@@ -16,7 +16,7 @@ namespace WebProjesi.Services
         {
             if(musaitZaman.BaslangicSaati == null || musaitZaman.BitisSaati == null)
             {
-                return (false, "Başlangıç ve bitiş saatleri zounludur.");
+                return (false, "Başlangıç ve bitiş saatleri zorunludur.");
             }
 
             if (musaitZaman.BaslangicSaati >= musaitZaman.BitisSaati)
@@ -35,7 +35,7 @@ namespace WebProjesi.Services
             {
                 if(musaitZaman.BaslangicSaati < veteriner.Klinik.AcilisSaati || musaitZaman.BitisSaati > veteriner.Klinik.KapanisSaati)
                 {
-                    return (false, $"Saatler kliniğin çalışma saatleri ({veteriner.Klinik.AcilisSaati:HH:mm}-{veteriner.Klinik.KapanisSaati:HH:mm} içerisinde olmalıdır.)");
+                    return (false, $"Saatler kliniğin çalışma saatleri ({veteriner.Klinik.AcilisSaati:HH:mm}-{veteriner.Klinik.KapanisSaati:HH:mm}) içerisinde olmalıdır.");
                 }
             }
 
@@ -73,8 +73,8 @@ namespace WebProjesi.Services
 
             if(seciliHizmetler != null && seciliHizmetler.Any())
             {
-                var gecerliHizmetlerinId = await _context.Hizmetler.Where(h => h.KlinikId == veteriner.KlinikId && seciliHizmetler.
-                    Contains(h.HizmetId)).Select(h => h.HizmetId).ToListAsync();
+                var gecerliHizmetlerinId = await _context.Hizmetler.Where(h => h.KlinikId == veteriner.KlinikId && seciliHizmetler.Contains(h.HizmetId))
+                    .Select(h => h.HizmetId).ToListAsync();
 
                 foreach (var hizmetId in gecerliHizmetlerinId)
                 {
@@ -88,7 +88,7 @@ namespace WebProjesi.Services
             }
         }
 
-        public async Task<Veteriner> VeterinerGetirByIdAsync(int id)
+        public async Task<Veteriner?> VeterinerGetirByIdAsync(int id)
         {
             return await _context.Veterinerler.Include(v => v.Klinik).Include(v => v.Kullanici).Include(v => v.VeterinerHizmetler).
                 ThenInclude(vh => vh.Hizmet).Include(v => v.MusaitlikDurumlari).FirstOrDefaultAsync(v => v.VeterinerId == id);
@@ -96,21 +96,28 @@ namespace WebProjesi.Services
 
         public async Task VeterinerGuncelleAsync(Veteriner veteriner, List<int> seciliHizmetler)
         {
-            _context.Veterinerler.Update(veteriner);
+            var mevcut = await _context.Veterinerler.FirstOrDefaultAsync(v => v.VeterinerId == veteriner.VeterinerId);
+            if (mevcut == null) return;
+
+            mevcut.AdSoyad = veteriner.AdSoyad;
+            mevcut.UzmanlikAlani = veteriner.UzmanlikAlani;
+            mevcut.KlinikId = veteriner.KlinikId;
+            mevcut.KullaniciId = veteriner.KullaniciId;
 
             var eskiHizmetler = await _context.VeterinerHizmetler.Where(vh => vh.VeterinerId == veteriner.VeterinerId).ToListAsync();
             _context.VeterinerHizmetler.RemoveRange(eskiHizmetler);         //eskileri aldık listeye koyduk ve şimdi o listedeki elemanların hepsini çıkartıyoruz
 
             if(seciliHizmetler != null && seciliHizmetler.Any())    //yoksalar
             {
-                var gecerliHizmetlerinId = await _context.Hizmetler.Where(h => h.KlinikId == veteriner.KlinikId && seciliHizmetler.
-                    Contains(h.HizmetId)).Select(h => h.HizmetId).ToListAsync();
+                var gecerliHizmetlerinId = await _context.Hizmetler.Where(h => h.KlinikId == veteriner.KlinikId && seciliHizmetler.Contains(h.HizmetId))
+                    .Select(h => h.HizmetId).ToListAsync();
 
                 foreach(var hizmetId in gecerliHizmetlerinId)
                 {
                     _context.VeterinerHizmetler.Add(new VeterinerHizmet
                     {
-                        VeterinerId = veteriner.VeterinerId, HizmetId = hizmetId
+                        VeterinerId = veteriner.VeterinerId, 
+                        HizmetId = hizmetId
                     });
                 }
             }
