@@ -1,7 +1,28 @@
+@using System.Globalization
 @model WebProjesi.Models.EvcilHayvan
 
 @{
     ViewData["Title"] = "Evcil Hayvan Güncelle";
+    string seciliBirim;
+    string kiloDegerStr;
+
+    if (ViewBag.KiloBirimi is string vbBirim)
+    {
+        seciliBirim = vbBirim == "g" ? "g" : "kg";
+        kiloDegerStr = ViewBag.KiloDegeri is double kd
+            ? kd.ToString(CultureInfo.InvariantCulture)
+            : "";
+    }
+    else if (Model.Kilo > 0 && Model.Kilo < 1)
+    {
+        seciliBirim = "g";
+        kiloDegerStr = Math.Round(Model.Kilo * 1000, 1).ToString(CultureInfo.InvariantCulture);
+    }
+    else
+    {
+        seciliBirim = "kg";
+        kiloDegerStr = Model.Kilo.ToString(CultureInfo.InvariantCulture);
+    }
 }
 
 <h2>@Model.Ad - Bilgileri Güncelle</h2>
@@ -45,7 +66,7 @@
 
             <div class="mb-3">
                 <label asp-for="Kilo" class="form-label"></label>
-                <input asp-for="Kilo" type="number" step="0.01" min="0.05" max="500" class="form-control" />
+                <input asp-for="Kilo" type="number" step="any" min="0.05" max="500" class="form-control" />     @*step any olunca şu sayının katı olmalıdır hatası gidiyor*@
                 <span asp-validation-for="Kilo" class="text-danger small"></span>
             </div>
 

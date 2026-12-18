@@ -8,43 +8,20 @@
     var kullanici = User.Identity?.Name ?? "";
 }
 
-<section class="vet-hero">
-    <svg class="vet-hero-paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <ellipse cx="12" cy="15.2" rx="4.6" ry="3.7" />
-        <circle cx="6.7" cy="10.2" r="2.1" />
-        <circle cx="9.9" cy="7.2" r="2.1" />
-        <circle cx="14.1" cy="7.2" r="2.1" />
-        <circle cx="17.3" cy="10.2" r="2.1" />
-    </svg>
 
-    @if (isAdmin)
-    {
-        <span class="vet-role-pill vet-role-admin">Yönetici Paneli</span>
-        <h1 class="vet-hero-title">Hoş geldin, @kullanici</h1>
-        <p class="vet-hero-subtitle">
-            Klinik şubelerini, hizmetleri, veteriner ekibini, evcil hayvan kayıtlarını, randevuları ve raporları buradan tek noktadan yönetebilirsin.
-        </p>
-    }
-    else if (isVet)
-    {
-        <span class="vet-role-pill vet-role-vet">Veteriner Paneli</span>
-        <h1 class="vet-hero-title">İyi çalışmalar, @kullanici</h1>
-        <p class="vet-hero-subtitle">
-            Günlük randevuları inceleyebilir, hasta kayıtlarını takip edebilir ve sunulan hizmet bilgilerine hızla ulaşabilirsin.
-        </p>
-    }
-    else if (isMember)
-    {
-        <span class="vet-role-pill vet-role-member">Üye Paneli</span>
-        <h1 class="vet-hero-title">Hoş geldin, @kullanici</h1>
-        <p class="vet-hero-subtitle">
-            Minik dostlarının kayıtlarını düzenle, uygun saatlerde randevu al ve kliniklerimizi kolayca incele.
-        </p>
-    }
-    else
-    {
+
+@if(!isAdmin && !isMember && !isVet)
+{
+	<section class="vet-hero">
+		<svg class="vet-hero-paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<ellipse cx="12" cy="15.2" rx="4.6" ry="3.7" />
+			<circle cx="6.7" cy="10.2" r="2.1" />
+			<circle cx="9.9" cy="7.2" r="2.1" />
+			<circle cx="14.1" cy="7.2" r="2.1" />
+			<circle cx="17.3" cy="10.2" r="2.1" />
+		</svg>
+
         <span class="vet-role-pill vet-role-purple vet-role-admin">Veteriner Kliniği</span>
-        <h1 class="vet-hero-title">Sevimli dostlarınız için sıcak ve düzenli klinik bakımı</h1>
         <p class="vet-hero-subtitle">
             Kliniklerimizi, hizmetlerimizi ve uzman veterinerlerimizi inceleyebilir; üye girişi yaparak evcil hayvan kayıtlarınızı ve randevularınızı yönetebilirsiniz.
         </p>
@@ -52,8 +29,10 @@
             <a class="vet-btn" asp-controller="Hesap" asp-action="Login">Giriş Yap</a>
             <a class="vet-btn vet-btn-pink" asp-controller="Hesap" asp-action="KayitOl">Kayıt Ol</a>
         </div>
-    }
-</section>
+
+    </section>
+}
+
 
 @if (isAdmin)
 {

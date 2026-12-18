@@ -45,7 +45,11 @@ else
                     <td>@Html.DisplayFor(modelItem => item.Tur)</td>
                     <td>@Html.DisplayFor(modelItem => item.Irk)</td>
                     <td>@item.DogumTarihi?.ToString("dd.MM.yyyy")</td>
-                    <td>@item.Kilo kg</td>
+                    <td>
+                        @(item.Kilo < 1
+                        ? $"{Math.Round(item.Kilo * 1000, 1):0.#} g ({item.Kilo:0.###} kg)"
+                        : $"{item.Kilo:0.###} kg")
+                    </td>
                     @if (sahipSutunuGoster)
                     {
                         <td>

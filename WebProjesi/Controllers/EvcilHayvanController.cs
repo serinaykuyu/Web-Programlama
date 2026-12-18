@@ -70,10 +70,11 @@ namespace WebProjesi.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Uye,Admin")]
-        public async Task<IActionResult> EvcilHayvanEkle(EvcilHayvan hayvan)
+        public async Task<IActionResult> EvcilHayvanEkle(EvcilHayvan hayvan, double? kiloDegeri, string? kiloBirimi)
         {
             ModelState.Remove("Sahip");
             ModelState.Remove("SahipId");
+            KiloAyarla(hayvan, kiloDegeri, kiloBirimi);
 
             if (User.IsInRole("Admin"))
             {
@@ -126,7 +127,7 @@ namespace WebProjesi.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Uye,Admin")]
-        public async Task<IActionResult> EvcilHayvanGuncelle(EvcilHayvan hayvan)
+        public async Task<IActionResult> EvcilHayvanGuncelle(EvcilHayvan hayvan, double? kiloDegeri, string? kiloBirimi)
         {
             var mevcut = await _evcilHayvanServisi.HayvanGetirByIdAsync(hayvan.HayvanId);
             if (mevcut == null)
@@ -141,6 +142,7 @@ namespace WebProjesi.Controllers
 
             ModelState.Remove("Sahip");
             ModelState.Remove("SahipId");
+            KiloAyarla(hayvan, kiloDegeri, kiloBirimi);
 
             if (ModelState.IsValid)
             {
@@ -286,6 +288,34 @@ namespace WebProjesi.Controllers
             }).ToList();
 
             ViewBag.Sahipler = new SelectList(liste, "Id", "GorunenAd");
+        }
+
+        private void KiloAyarla(EvcilHayvan hayvan, double? kiloDegeri, string? kiloBirimi)
+        {
+            ModelState.Remove("Kilo");
+
+            string birim = string.Equals(kiloBirimi, "g", StringComparison.OrdinalIgnoreCase) ? "g" : "kg";
+            ViewBag.KiloBirimi = birim;
+            ViewBag.KiloDegeri = kiloDegeri;
+
+            if (!kiloDegeri.HasValue || double.IsNaN(kiloDegeri.Value) || double.IsInfinity(kiloDegeri.Value))
+            {
+                ModelState.AddModelError("Kilo", "Ağırlık bilgisi zorunludur.");
+                return;
+            }
+
+            bool gramMi = birim == "g";
+            double kg = gramMi ? kiloDegeri.Value / 1000.0 : kiloDegeri.Value;
+
+            if (kg < 0.001 || kg > 500)
+            {
+                ModelState.AddModelError("Kilo", gramMi
+                    ? "Geçerli bir ağırlık giriniz (1 g – 500000 g)."
+                    : "Geçerli bir ağırlık giriniz (0.001 kg – 500 kg).");
+                return;
+            }
+
+            hayvan.Kilo = Math.Round(kg, 3); // 1 gram hassasiyeti
         }
     }
 }

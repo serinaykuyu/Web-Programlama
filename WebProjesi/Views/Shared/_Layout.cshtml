@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PatiKliniği Veteriner</title>
+    <title>@ViewData["Title"] - Veteriner Kliniği</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,7 +33,7 @@
                             <circle cx="17.3" cy="10.2" r="2.1" />
                         </svg>
                     </span>
-                    <span>PatiKliniği</span>
+                    <span>Veteriner Kliniği</span>
                 </a>
 
                 <button class="navbar-toggler vet-toggler" type="button"
@@ -43,14 +43,7 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="vetNavMenu">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
-                        <li class="nav-item">
-                            <a class="vet-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
-                               asp-controller="Home" asp-action="Index">
-                                Ana Sayfa
-                            </a>
-                        </li>
-                    </ul>
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3"></ul>
 
                     <div class="d-flex align-items-center gap-2 vet-auth-group">
                         @if (isAuth)

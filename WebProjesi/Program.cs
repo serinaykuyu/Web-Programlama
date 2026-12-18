@@ -89,6 +89,17 @@ builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithToolsFromAssembly();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("McpCors", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .WithExposedHeaders("Mcp-Session-Id", "Mcp-Protocol-Version");
+    });
+});
+
 var app = builder.Build();
 
 var culture = new CultureInfo("tr-TR");
@@ -110,6 +121,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseWhen(
+    ctx => ctx.Request.Path.StartsWithSegments("/mcp"),
+    branch => branch.UseCors("McpCors"));
+
 app.UseRouting();
 
 app.UseAuthentication();

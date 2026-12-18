@@ -28,9 +28,9 @@ namespace WebProjesi.Models
         [Display(Name = "Doğum Tarihi")]
         public DateOnly? DogumTarihi { get; set; }
 
-        [Required(ErrorMessage = "Kilo bilgisi zorunludur.")]
-        [Range(0.05, 500, ErrorMessage = "Geçerli bir kilo giriniz.")]
-        [Display(Name = "Kilo (kg)")]
+        [Required(ErrorMessage = "Ağırlık bilgisi zorunludur.")]
+        [Range(0.001, 500, ErrorMessage = "Lütfen geçerli bir kilo girin.")]
+        [Display(Name = "Ağırlık")]
         public double Kilo { get; set; }
 
         // Hayvan sahibine bağlayan alan (Authorization kontrolü için)
