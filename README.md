@@ -25,27 +25,27 @@ Kimlik doğrulama ve yetkilendirme süreçleri **ASP.NET Core Identity** (`UserM
 ### Misafir Ana Sayfası
 Ziyaretçileri karşılayan hero alanı, `Giriş Yap` / `Kayıt Ol` yönlendirmeleri ve `Neler Sunuyoruz?` (Klinikler, Hizmetler, Veterinerler) kartlarını içerir.
 
-![Misafir Ana Sayfası](docs/screenshots/03-anasayfa-misafir.jpg)
+![Misafir Ana Sayfası](docs/screenshots/03-anasayfa-misafir.png)
 
 ### Üye Ana Sayfası
 Üye hesabıyla giriş yapıldığında `İşlemlerim` (`Evcil Hayvanlarım`, `Randevularım`, `MCP Erişim`) ve `Kliniğimizi Keşfet` (`Klinikler`, `Hizmetler`, `Veterinerler`) bölümleri gösterilir.
 
-![Üye Ana Sayfası](docs/screenshots/02-anasayfa-uye.png.jpg)
+![Üye Ana Sayfası](docs/screenshots/02-anasayfa-uye.png.png)
 
 ### Admin Ana Sayfası
 Yönetici hesabında `Klinik & Kadro Yönetimi` (`Klinikler`, `Hizmetler`, `Veterinerler`), `Hasta, Randevu & Raporlar` (`Evcil Hayvanlar`, `Randevular`, `Raporlar`) ve `Entegrasyon & Erişim` (`MCP Erişim`) bölümleri yer alır.
 
-![Admin Ana Sayfası](docs/screenshots/01-anasayfa-admin.jpg)
+![Admin Ana Sayfası](docs/screenshots/01-anasayfa-admin.png)
 
 ### CRUD İşlemleri (Veteriner Hekimler)
 Ad soyad, uzmanlık alanı, görev yapılan klinik ve verebildiği hizmet rozetleriyle veteriner listesi; `+ Yeni Veteriner Ekle`, `Detay / Saatler`, `Güncelle` ve `Sil` işlemlerini sunar.
 
-![Veteriner Hekimler CRUD Ekranı](docs/screenshots/04-crud-islemleri.jpg)
+![Veteriner Hekimler CRUD Ekranı](docs/screenshots/04-crud-islemleri.png)
 
 ### Raporlar ve İstatistikler
 Başlangıç/bitiş tarihi ve klinik filtreleri, özet kartlar (`Toplam Randevu`, `Tamamlanan Ciro`, `Onaylı Bekleyen Ciro`, `Sistem Özeti`), randevu durum dağılımı çubuğu, `Klinik Bazlı Özet`, `En Çok Tercih Edilen Hizmetler`, `Veteriner Hekim Performansı`, `Geciken Aşılar` ve `Yaklaşan Aşılar — 30 Gün` tablolarını barındırır. Sağ üstteki **`JSON API Çıktısını Gör`** düğmesi doğrudan `/api/raporlar/ozet` çıktısını açar.
 
-![Raporlar ve İstatistikler](docs/screenshots/05-raporlar.jpg)
+![Raporlar ve İstatistikler](docs/screenshots/05-raporlar.png)
 
 ---
 
